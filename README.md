@@ -88,7 +88,9 @@ Altres ordres disponibles:
 ```bash
 npm run build     # genera la versió de producció a dist/
 npm run preview   # serveix en local la versió de producció
-npm run lint      # executa ESLint
+npm run lint      # executa oxlint
+npm test          # executa els tests una vegada (vegeu "Tests")
+npm run test:watch  # executa els tests i els repeteix en desar
 ```
 
 ## Backend
@@ -125,7 +127,8 @@ bin/rails server
 El backend queda a http://localhost:3000 i l'API a http://localhost:3000/api/v1.
 
 El backend ha de permetre peticions CORS des de l'origen del client (`http://localhost:5173`
-en desenvolupament). Si no és així, el navegador bloquejarà les crides.
+en desenvolupament) i ha d'acceptar la capçalera personalitzada `X-API-KEY` (el navegador fa una
+petició prèvia `OPTIONS` abans de cada crida). Si no és així, el navegador bloquejarà les crides.
 
 ## Selector d'usuari i api-keys
 
@@ -150,17 +153,165 @@ existeixin a la base de dades del backend que facis servir:
 _Pendent (FE-05)._ Quan el client estigui desplegat, aquí s'hi afegiran l'URL i les
 instruccions.
 
+## Capa de servei de l'API (FE-02)
+
+Tot l'accés al backend passa per `src/api/`. **Els components no fan mai `fetch` pel seu compte**:
+importen les funcions d'aquest mòdul.
+
+```js
+import { submissions, comments, votes, ApiError } from '../api'
+
+const items = await submissions.list({ list: 'newest' })   // GET /submissions?list=newest
+await comments.reply(21, 'Thanks!')                         // POST /comments/21/replies
+const { points } = await votes.voteSubmission(7)            // POST /submissions/7/votes
+```
+
+| Mòdul (`import { ... } from '../api'`) | Operacions |
+|---|---|
+| `submissions` | `list({list, q})`, `getById`, `create`, `update`, `remove` |
+| `comments` | `list`, `getById`, `addToSubmission`, `reply`, `update`, `remove` |
+| `users` | `getById`, `update`, `uploadImages`, `resetImage`, `listSubmissions`, `listComments`, `listThreads`, `listFavoriteSubmissions`, `listFavoriteComments`, `listHidden`, `listUpvotedSubmissions`, `listUpvotedComments` |
+| `votes` | `voteSubmission`, `unvoteSubmission`, `voteComment`, `unvoteComment` |
+| `favorites` | `favoriteSubmission`, `unfavoriteSubmission`, `favoriteComment`, `unfavoriteComment` |
+| `hidden` | `hide`, `unhide` |
+
+- **URL de l'API:** es llegeix de `VITE_API_URL` (vegeu *Configuració*). Canviar de local a producció
+  no requereix tocar cap component.
+- **Usuari actiu i api-key:** `setActiveApiKey(key)` guarda l'api-key de l'usuari actiu (a
+  `localStorage`, així es manté en recarregar) i `getActiveApiKey()` la llegeix. El client l'envia
+  automàticament a la capçalera `X-API-KEY` de totes les peticions. El selector d'usuari (FE-03)
+  només ha de cridar `setActiveApiKey`; `onActiveApiKeyChange(callback)` permet refrescar la pàgina
+  quan canvia.
+- **Errors:** qualsevol fallada fa que la promesa es rebutgi amb un `ApiError`, sempre amb el mateix
+  format: `status` (0 si no hi ha resposta), `code` (`unauthorized`, `forbidden`, `not_found`,
+  `conflict`, `unprocessable_entity`, `network_error`...), `message` (text per mostrar a la
+  interfície) i `details` (errors per camp d'un 422). En un 409 per url duplicada,
+  `error.existingSubmissionId` és la submission que ja la tenia. `fieldErrorMessages(error)` converteix
+  els errors per camp en una llista de textos.
+- **Backend aturat:** si no hi ha resposta, l'error té `code: 'network_error'` i un missatge
+  comprensible (*Cannot reach the server...*). El component `ErrorMessage` el mostra, i
+  `ErrorBoundary` evita la pàgina en blanc davant d'errors no controlats.
+
+```jsx
+const [error, setError] = useState(null)
+
+useEffect(() => {
+  submissions.list({ list: 'news' }).then(setItems).catch(setError)
+}, [])
+
+return <ErrorMessage error={error} />
+```
+
+## Tests
+
+Els tests utilitzen [Vitest](https://vitest.dev/) (integrat amb Vite, no cal configurar res més
+que `vite.config.js`) i [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+per als components. No fan cap petició real: `fetch` es substitueix per un mock, així que no
+cal tenir el backend en marxa.
+
+### Instal·lar les dependències de test (una sola vegada)
+
+```bash
+npm install --save-dev vitest jsdom @testing-library/react @testing-library/dom
+```
+
+| Paquet | Per a què serveix |
+|---|---|
+| `vitest` | executa els tests (`describe`, `it`, `expect`, `vi.fn`...) |
+| `jsdom` | simula el navegador (`localStorage`, `FormData`, `document`) dins de Node |
+| `@testing-library/react` | renderitza components i en consulta el resultat (`render`, `screen`) |
+| `@testing-library/dom` | dependència requerida per l'anterior |
+
+Aquesta ordre afegeix els paquets a `devDependencies` de `package.json` i actualitza
+`package-lock.json`: cal fer commit d'aquests dos fitxers perquè tot l'equip tingui les mateixes
+versions (després n'hi ha prou amb `npm install`).
+
+### Executar els tests
+
+```bash
+npm test                          # tots els tests, una vegada (el que s'hauria d'executar a CI)
+npm run test:watch                # mode interactiu: repeteix els tests en desar
+npx vitest run client             # només els fitxers de test el camí dels quals conté "client"
+```
+
+Vitest executa **en paral·lel els fitxers de test** (cada fitxer en un procés/fil propi i aïllat),
+i els tests d'un mateix fitxer en sèrie. Els tests no depenen de l'ordre ni comparteixen estat, i
+funcionen igual a Windows, Linux i macOS: no fan servir rutes del sistema, no fan peticions reals
+i només necessiten Node 20.19+ / 22.12+. Per executar-los un a un (per depurar):
+`npx vitest run --no-file-parallelism`.
+
+### Com estan organitzats
+
+Tots els tests són a la carpeta `tests/`, que **reprodueix l'estructura de `src/`**
+(`tests/api/` prova `src/api/`, `tests/components/` prova `src/components/`).
+
+```
+vite.config.js          # bloc `test`: entorn jsdom, patró de fitxers, àlies "@" -> src
+tests/
+├── helpers.js                    # utilitats compartides: mockFetch(...), jsonResponse(status, body)
+├── api/
+│   ├── client.test.js            # URL, capçalera X-API-KEY, cos JSON/multipart, errors, backend aturat
+│   ├── errors.test.js            # format únic d'error (ApiError)
+│   ├── activeUser.test.js        # api-key de l'usuari actiu
+│   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
+└── components/
+    └── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
+```
+
+- Els tests es diuen `<nom>.test.js` o `<nom>.test.jsx` i Vitest els detecta sol
+  (`tests/**/*.test.{js,jsx}`). Per importar codi de l'aplicació, fes servir l'àlies `@`, que
+  apunta a `src/` (`import { submissions } from '@/api'`).
+- Per provar una funció que crida l'API, fes servir `mockFetch`:
+
+```js
+import { mockFetch, jsonResponse, callOf } from '../helpers.js'
+
+it('llista les submissions newest', async () => {
+  const fetchMock = mockFetch(jsonResponse(200, [{ id: 1 }]))
+  const items = await submissions.list({ list: 'newest' })
+
+  expect(items).toEqual([{ id: 1 }])
+  expect(callOf(fetchMock)[0]).toContain('/submissions?list=newest')
+})
+```
+
+- Cada història nova hauria d'afegir els seus tests (la tercera tasca de Taiga de cada història).
+
 ## Estructura del projecte
 
 ```
 src/
-├── main.jsx      # punt d'entrada
-├── App.jsx       # component arrel
-└── assets/       # recursos estàtics
+├── main.jsx              # punt d'entrada
+├── App.jsx               # component arrel
+├── api/                  # capa de servei de l'API (FE-02)
+│   ├── index.js              # punt d'entrada: el que importen els components
+│   ├── core/                 # peces compartides
+│   │   ├── client.js             # únic client HTTP (URL base, X-API-KEY, errors)
+│   │   ├── activeUser.js         # api-key de l'usuari actiu
+│   │   └── errors.js             # ApiError: format únic d'error
+│   └── resources/            # un mòdul per recurs de l'API
+│       ├── submissions.js
+│       ├── comments.js
+│       ├── users.js
+│       ├── votes.js
+│       ├── favorites.js
+│       └── hidden.js
+├── components/           # components compartits
+│   ├── ErrorMessage.jsx
+│   └── ErrorBoundary.jsx
+├── styles/               # tots els fitxers CSS
+│   ├── index.css             # estils globals
+│   ├── App.css
+│   └── ErrorMessage.css
+└── assets/               # imatges i altres recursos estàtics
+tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
+├── helpers.js
+├── api/
+└── components/
 ```
 
-L'estructura s'ampliarà a mesura que s'implementin les històries (capa de servei de l'API,
-components, pàgines, etc.).
+Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
+el seu CSS a `src/styles/` i el seu test a `tests/components/`.
 
 ## Problemes habituals
 
