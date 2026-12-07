@@ -3,6 +3,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Layout from './components/Layout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import ProfilePage from './features/profile/ProfilePage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -34,7 +35,7 @@ export default function App() {
           <Route path="hidden" element={<PlaceholderPage title="hidden" story="FE-20" />} />
           <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
 
-          <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
+          <Route path="users/:id" element={<ProfilePage />} />
           <Route path="users/:id/edit" element={<PlaceholderPage title="edit profile" story="FE-21" />} />
 
           <Route path="*" element={<NotFoundPage />} />

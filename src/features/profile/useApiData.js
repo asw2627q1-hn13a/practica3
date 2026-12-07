@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react'
+
+/**
+ * Loads data from the service layer and keeps track of its state.
+ *
+ *   const { data, error, loading, retry } = useApiData((signal) => users.getById(id, { signal }), [id])
+ *
+ * `load` receives an AbortSignal: when the deps change (or the component goes
+ * away) the previous request is cancelled, so an old answer never replaces a
+ * newer one.
+ */
+export default function useApiData(load, deps) {
+  const [state, setState] = useState({ data: null, error: null, loading: true })
+  const [attempt, setAttempt] = useState(0)
+  const [lastKey, setLastKey] = useState(null)
+
+  // New deps or a retry: back to "loading" during render, not in the effect.
+  const key = JSON.stringify([...deps, attempt])
+  if (key !== lastKey) {
+    setLastKey(key)
+    setState({ data: null, error: null, loading: true })
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    load(signal).then(
+      (data) => {
+        if (!signal.aborted) setState({ data, error: null, loading: false })
+      },
+      (error) => {
+        if (!signal.aborted) setState({ data: null, error, loading: false })
+      },
+    )
+    return () => controller.abort()
+    // `load` is a new function on every render; the deps say when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+
+  return { ...state, retry: () => setAttempt((n) => n + 1) }
+}

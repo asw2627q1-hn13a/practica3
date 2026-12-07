@@ -375,6 +375,19 @@ import { paths } from '../routes.js'
   servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
   `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
 
+## Perfil d'usuari (FE-19)
+
+`/users/:id` (`src/features/profile/`) mostra el perfil com la web de Rails: banner, avatar, `user`,
+`created`, `karma` i `about`. A sota hi ha l'activitat de l'usuari en quatre pestanyes:
+`submissions`, `comments`, `favorite submissions` i `favorite comments`. La pestanya oberta va a la
+URL (`/users/2?activity=comments`), així es pot enllaçar i el botó enrere funciona.
+
+L'API només envia l'`email` a l'usuari mateix: si hi és, és el perfil de l'usuari actiu i la pàgina
+mostra també l'email i els enllaços `edit profile` (FE-21), `hidden` i `upvoted` (FE-20).
+
+Per carregar dades amb estat de càrrega, error i reintent, `useApiData` (al mateix directori) cancel·la
+la petició anterior quan canvia l'usuari o la pestanya.
+
 ## Problemes habituals
 
 - **`Network Error` o error de CORS a la consola del navegador:** el backend no permet

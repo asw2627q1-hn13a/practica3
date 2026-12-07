@@ -1,0 +1,150 @@
+/* Profile of a user (FE-19). HN look: small text, grey labels.
+   Phones (<= 750px): smaller banner and avatar. */
+
+.profile-page {
+  padding: 0 0 20px;
+}
+
+.profile-page__status {
+  padding: 10px 8px;
+  color: var(--hn-muted);
+}
+
+/* ---- Banner + avatar on top of it ---- */
+
+.profile-page__images {
+  position: relative;
+  margin-bottom: 36px;
+}
+
+.profile-page__banner {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  background: var(--hn-border);
+}
+
+.profile-page__avatar {
+  position: absolute;
+  left: 12px;
+  bottom: -32px;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 3px solid var(--hn-bg);
+  border-radius: 50%;
+  background: var(--hn-border);
+}
+
+.profile-page__name {
+  margin: 0 8px 8px;
+  font-size: 1.1rem;
+}
+
+/* ---- user / created / karma / about ---- */
+
+.profile-page__fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 10px;
+  margin: 0 8px 10px;
+}
+
+.profile-page__fields dt {
+  color: var(--hn-muted);
+}
+
+.profile-page__fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-page__about {
+  white-space: pre-wrap;
+}
+
+.profile-page__own-links {
+  margin: 0 8px 10px;
+}
+
+.profile-page a,
+.user-activity a {
+  color: var(--hn-text);
+  text-decoration: none;
+}
+
+.profile-page a:hover,
+.user-activity a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Activity ---- */
+
+.user-activity {
+  margin: 0 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hn-border);
+}
+
+.user-activity__tabs {
+  margin-bottom: 8px;
+  color: var(--hn-muted);
+}
+
+.user-activity__tabs a {
+  color: var(--hn-muted);
+  white-space: nowrap; /* a tab name is never split in two lines */
+}
+
+.user-activity__tabs a.is-active {
+  color: var(--hn-orange);
+  font-weight: bold;
+}
+
+.user-activity__status {
+  color: var(--hn-muted);
+}
+
+.user-activity__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 2em;
+}
+
+.activity-item__domain,
+.activity-item__meta {
+  color: var(--hn-muted);
+  font-size: 0.85em;
+}
+
+.activity-item__meta a {
+  color: var(--hn-muted);
+}
+
+.activity-item__body {
+  margin-top: 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 750px) {
+  .profile-page__banner {
+    height: 110px;
+  }
+
+  .profile-page__avatar {
+    width: 56px;
+    height: 56px;
+    bottom: -24px;
+  }
+
+  .profile-page__images {
+    margin-bottom: 30px;
+  }
+
+  .user-activity__list {
+    padding-left: 1.5em;
+  }
+}
