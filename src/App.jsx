@@ -1,123 +1,45 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './styles/App.css'
+import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import Layout from './components/Layout.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import PlaceholderPage from './pages/PlaceholderPage.jsx'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+/**
+ * Routes of the application (FE-04). All of them share the Layout (top bar).
+ *
+ * Each story replaces the <PlaceholderPage> of its route with the real page
+ * (in src/pages/). Paths for links are in src/routes.js: keep both in sync.
+ */
+export default function App() {
   return (
     <ErrorBoundary>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<PlaceholderPage title="news" story="FE-06" />} />
+          <Route path="news" element={<PlaceholderPage title="news" story="FE-06" />} />
+          <Route path="newest" element={<PlaceholderPage title="new" story="FE-06" />} />
+          <Route path="ask" element={<PlaceholderPage title="ask" story="FE-06" />} />
+          <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
 
-      <div className="ticks"></div>
+          <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
+          <Route path="submissions/:id" element={<PlaceholderPage title="submission" story="FE-08" />} />
+          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
+          <Route path="comments/:id" element={<PlaceholderPage title="comment" story="FE-13" />} />
+          <Route path="comments/:id/edit" element={<PlaceholderPage title="edit comment" story="FE-12" />} />
+          <Route path="threads" element={<PlaceholderPage title="threads" story="FE-15" />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+          <Route path="favorites" element={<PlaceholderPage title="favorites" story="FE-17" />} />
+          <Route path="hidden" element={<PlaceholderPage title="hidden" story="FE-20" />} />
+          <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
+
+          <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
+          <Route path="users/:id/edit" element={<PlaceholderPage title="edit profile" story="FE-21" />} />
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </ErrorBoundary>
   )
 }
-
-export default App
