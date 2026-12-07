@@ -1,0 +1,87 @@
+.submissions {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  text-align: left;
+}
+
+.submissions__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.submissions__tab {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--accent-border, #ccc);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.submissions__tab.is-active {
+  background: var(--accent, #ff6600);
+  border-color: var(--accent, #ff6600);
+  color: #fff;
+}
+
+.submissions__tab:focus-visible {
+  outline: 2px solid var(--accent, #ff6600);
+  outline-offset: 2px;
+}
+
+.submissions__state {
+  color: #666;
+}
+
+.submission-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.submission {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.submission__rank {
+  min-width: 1.5rem;
+  color: #999;
+  text-align: right;
+}
+
+.submission__title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.submission__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.submission__link:hover {
+  text-decoration: underline;
+}
+
+.submission__domain {
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.submission__meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.submission__comments {
+  color: inherit;
+}
