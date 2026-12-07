@@ -263,9 +263,12 @@ tests/
 │   ├── activeUser.test.js        # api-key de l'usuari actiu
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
 ├── routes.test.js                # rutes de src/routes.js
-└── components/
-    ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
-    └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
+├── components/
+│   ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
+│   └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
+└── features/
+    └── submit/
+        └── SubmitPage.test.jsx   # crear una submission: url, ask, errors 422/409 (FE-09)
 ```
 
 - Per provar un component o una pàgina que fa servir enllaços o rutes, renderitza'l dins d'un
@@ -316,21 +319,27 @@ src/
 │   ├── SearchBox.jsx         # cercador de la barra (obre /search?q=...)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
-├── pages/                # una pàgina per ruta
+├── features/             # pàgines de cada funcionalitat, amb els seus components
+│   └── submit/
+│       └── SubmitPage.jsx        # /submit: crear una submission (FE-09)
+├── pages/                # pàgines generals
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
+    ├── Submit.css            # formulari de /submit
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
 ├── api/
-└── components/
+├── components/
+└── features/
 ```
 
-Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
-el seu CSS a `src/styles/` i el seu test a `tests/components/`.
+Convencions: la pàgina d'una història va a `src/features/<funcionalitat>/` amb els components que
+només fa servir ella; un component compartit va a `src/components/`. El CSS va a `src/styles/` i
+el test a la mateixa ruta dins de `tests/`.
 
 ## Layout i navegació (FE-04)
 

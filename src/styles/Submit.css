@@ -1,0 +1,98 @@
+/* Submit page (FE-09). Same layout as the HN / Rails submit form:
+   label column on the left, fields on the right. Phones: one column. */
+
+.submit-page {
+  padding: 10px 8px 20px;
+}
+
+.submit-page__title {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  font-weight: normal;
+}
+
+.submit-page__notice {
+  margin: 0 0 10px;
+  color: var(--hn-muted);
+}
+
+.submit-form {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.submit-form__field {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  align-items: start;
+  gap: 8px;
+}
+
+.submit-form__field span {
+  padding-top: 3px;
+  color: var(--hn-muted);
+}
+
+.submit-form input,
+.submit-form textarea {
+  width: 100%;
+  padding: 2px 4px;
+  font: inherit;
+  border: 1px solid var(--hn-border);
+  background: #fff;
+}
+
+.submit-form textarea {
+  resize: vertical;
+}
+
+/* The error box goes in the field column, not centred. */
+.submit-form .error-message {
+  margin: 0 0 0 calc(4em + 8px);
+  max-width: none;
+}
+
+.submit-form__or,
+.submit-form__hint,
+.submit-form__existing {
+  margin: 0;
+  padding-left: calc(4em + 8px);
+}
+
+.submit-form__or,
+.submit-form__hint {
+  color: var(--hn-muted);
+}
+
+.submit-form button {
+  justify-self: start;
+  margin-left: calc(4em + 8px);
+  font: inherit;
+}
+
+@media (max-width: 750px) {
+  .submit-form {
+    max-width: none;
+  }
+
+  .submit-form__field {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .submit-form__or,
+  .submit-form__hint,
+  .submit-form__existing {
+    padding-left: 0;
+  }
+
+  .submit-form .error-message {
+    margin-left: 0;
+  }
+
+  .submit-form button {
+    margin-left: 0;
+    padding: 6px 14px; /* bigger tap target */
+  }
+}
