@@ -1,0 +1,52 @@
+.search-page {
+  text-align: left;
+}
+
+.search-page__query {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.85rem;
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-result {
+  padding: 0.4rem 0;
+}
+
+.search-result__title {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.search-result__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.search-result__title a:hover {
+  text-decoration: underline;
+}
+
+.search-result__domain {
+  color: var(--hn-muted, #828282);
+  font-size: 0.8rem;
+}
+
+.search-result__meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--hn-muted, #828282);
+}
+
+.search-result__meta a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.search-result__meta a:hover {
+  text-decoration: underline;
+}

@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { vi } from 'vitest'
 import App from '@/App.jsx'
 import Layout from '@/components/Layout.jsx'
+import { jsonResponse, mockFetch } from '../helpers.js'
 
 /** Renders the whole application at the given URL. */
 function renderAt(url) {
@@ -80,6 +81,11 @@ describe('Layout (FE-04)', () => {
 
 describe('Search box', () => {
   const searchBox = () => screen.getByRole('searchbox', { name: 'Search submissions' })
+
+  // The search page (FE-07) fetches its results, so navigating to /search triggers
+  // a request. Stub fetch (empty results) to keep these navigation tests off the network.
+  beforeEach(() => mockFetch(jsonResponse(200, [])))
+  afterEach(() => vi.unstubAllGlobals())
 
   it('opens the search page with the query', () => {
     // React 19 builds a FormData of the form when a submit starts a navigation,

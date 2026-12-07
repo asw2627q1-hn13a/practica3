@@ -3,6 +3,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Layout from './components/Layout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -19,7 +20,7 @@ export default function App() {
           <Route path="news" element={<PlaceholderPage title="news" story="FE-06" />} />
           <Route path="newest" element={<PlaceholderPage title="new" story="FE-06" />} />
           <Route path="ask" element={<PlaceholderPage title="ask" story="FE-06" />} />
-          <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
+          <Route path="search" element={<SearchPage />} />
 
           <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
           <Route path="submissions/:id" element={<PlaceholderPage title="submission" story="FE-08" />} />
