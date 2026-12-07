@@ -240,6 +240,13 @@ funcionen igual a Windows, Linux i macOS: no fan servir rutes del sistema, no fa
 i només necessiten Node 20.19+ / 22.12+. Per executar-los un a un (per depurar):
 `npx vitest run --no-file-parallelism`.
 
+### Tests automàtics a GitHub (CI)
+
+El workflow `.github/workflows/ci.yml` executa `npm ci`, `npm run lint`, `npm test` i
+`npm run build` a cada pull request i a cada push a `develop` i `main`. El resultat surt a la PR
+(check **CI / lint, tests and build**): no fusioneu una PR amb aquest check en vermell. Si falla,
+clica **Details** per veure quin pas i quin test.
+
 ### Com estan organitzats
 
 Tots els tests són a la carpeta `tests/`, que **reprodueix l'estructura de `src/`**
@@ -333,5 +340,7 @@ el seu CSS a `src/styles/` i el seu test a `tests/components/`.
 
 - Una branca per història d'usuari (per exemple, `feature/FE-02-api-service`).
 - Pull request revisada per almenys un altre membre de l'equip abans de fer merge a `main`.
+- Branques: `feature/*` o `hotfix/*` cap a `develop`, i només `develop` cap a `main` (ho comprova el
+  workflow `branch-flow.yml`). La CI (`ci.yml`) ha d'estar en verd abans de fusionar.
 - Commits petits i freqüents.
 - Cada història té a Taiga les tasques corresponents (vista/CSS, integració amb l'API i tests).
