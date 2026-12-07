@@ -17,7 +17,9 @@ export function mockFetch(...responses) {
   let i = 0
   const fetchMock = vi.fn(async () => {
     const next = responses[Math.min(i++, responses.length - 1)]
-    if (next instanceof Error) throw next
+    // Anything that is not a Response is thrown. Not `instanceof Error`: in jsdom a
+    // DOMException (the AbortError of a cancelled request) is not an Error.
+    if (!(next instanceof Response)) throw next
     return next.clone() // a Response body can only be read once
   })
   vi.stubGlobal('fetch', fetchMock)
