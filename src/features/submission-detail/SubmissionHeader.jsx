@@ -1,0 +1,37 @@
+import { relativeTime } from '../../utils/relativeTime.js'
+
+const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
+
+/**
+ * Header of the submission detail page (FE-08): title, metadata and, for ask/text
+ * submissions, the body text. A `url` submission's title links out; otherwise it
+ * is plain text (we are already on its page).
+ *
+ * @param {{submission: object}} props
+ */
+export default function SubmissionHeader({ submission }) {
+  const { title, url, domain, submission_type, text, points, comments_count, user, created_at } = submission
+  const isExternal = submission_type === 'url' && Boolean(url)
+
+  return (
+    <header className="submission-detail__header">
+      <h1 className="submission-detail__title">
+        {isExternal ? (
+          <a className="submission-detail__link" href={url} target="_blank" rel="noreferrer noopener">
+            {title}
+          </a>
+        ) : (
+          title
+        )}
+        {domain && <span className="submission-detail__domain"> ({domain})</span>}
+      </h1>
+      <p className="submission-detail__meta">
+        {plural(points, 'punt', 'punts')} per {user?.username}{' '}
+        <time dateTime={created_at}>{relativeTime(created_at)}</time>
+        {' · '}
+        {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
+      </p>
+      {text && <div className="submission-detail__text">{text}</div>}
+    </header>
+  )
+}
