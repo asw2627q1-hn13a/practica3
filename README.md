@@ -34,6 +34,7 @@ Seguiment del projecte (backlog, sprints i tasques) a Taiga:
 ## Tecnologies
 
 - [React](https://react.dev/) + [Vite](https://vite.dev/)
+- [React Router](https://reactrouter.com/) (navegació entre pàgines)
 - JavaScript (mòduls ES)
 
 ## Requisits
@@ -254,9 +255,14 @@ tests/
 │   ├── errors.test.js            # format únic d'error (ApiError)
 │   ├── activeUser.test.js        # api-key de l'usuari actiu
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
+├── routes.test.js                # rutes de src/routes.js
 └── components/
-    └── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
+    ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
+    └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
 ```
+
+- Per provar un component o una pàgina que fa servir enllaços o rutes, renderitza'l dins d'un
+  `MemoryRouter` (vegeu `Layout.test.jsx`).
 
 - Els tests es diuen `<nom>.test.js` o `<nom>.test.jsx` i Vitest els detecta sol
   (`tests/**/*.test.{js,jsx}`). Per importar codi de l'aplicació, fes servir l'àlies `@`, que
@@ -281,8 +287,9 @@ it('llista les submissions newest', async () => {
 
 ```
 src/
-├── main.jsx              # punt d'entrada
-├── App.jsx               # component arrel
+├── main.jsx              # punt d'entrada (BrowserRouter)
+├── App.jsx               # component arrel: totes les rutes (FE-04)
+├── routes.js             # camins de les pàgines (paths) i enllaços de la barra superior
 ├── api/                  # capa de servei de l'API (FE-02)
 │   ├── index.js              # punt d'entrada: el que importen els components
 │   ├── core/                 # peces compartides
@@ -297,13 +304,18 @@ src/
 │       ├── favorites.js
 │       └── hidden.js
 ├── components/           # components compartits
+│   ├── Layout.jsx            # marc comú: barra superior + pàgina actual (FE-04)
+│   ├── Header.jsx            # barra taronja: logo, enllaços, cercador, zona d'usuari
+│   ├── SearchBox.jsx         # cercador de la barra (obre /search?q=...)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
-├── styles/               # tots els fitxers CSS
-│   ├── index.css             # estils globals
-│   ├── App.css
-│   └── ErrorMessage.css
-└── assets/               # imatges i altres recursos estàtics
+├── pages/                # una pàgina per ruta
+│   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
+│   └── NotFoundPage.jsx
+└── styles/               # tots els fitxers CSS
+    ├── index.css             # estils globals i colors de HN (variables --hn-*)
+    ├── Layout.css            # barra superior i disseny responsive
+    └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
 ├── api/
@@ -312,6 +324,49 @@ tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Te
 
 Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
 el seu CSS a `src/styles/` i el seu test a `tests/components/`.
+
+## Layout i navegació (FE-04)
+
+Totes les pàgines es mostren dins de `Layout`: la barra taronja de Hacker News (logo, *new |
+threads | comments | ask | submit*, cercador i, a la dreta, la zona d'usuari) i, a sota, la pàgina
+de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
+
+| Ruta | Pàgina | Història |
+|---|---|---|
+| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06 |
+| `/search?q=` | cerca | FE-07 |
+| `/submissions/:id` | submission + comments | FE-08 |
+| `/submit` | crear submission | FE-09 |
+| `/submissions/:id/edit` | editar submission | FE-10 |
+| `/comments/:id/edit` | editar comment | FE-12 |
+| `/comments/:id` | comment + subarbre | FE-13 |
+| `/comments` | comments recents | FE-14 |
+| `/threads` | threads de l'usuari actiu | FE-15 |
+| `/favorites` | favorits | FE-17 |
+| `/users/:id` | perfil | FE-19 |
+| `/hidden`, `/upvoted` | contingut hidden / upvoted | FE-20 |
+| `/users/:id/edit` | editar perfil | FE-21 |
+
+**Per fer una pàgina nova:** crea-la a `src/pages/` i, a `App.jsx`, canvia el `<PlaceholderPage>`
+de la seva ruta pel component. Per enllaçar-hi, fes servir `Link` de React Router amb els camins
+de `src/routes.js` (no escriguis les URL a mà):
+
+```jsx
+import { Link } from 'react-router'
+import { paths } from '../routes.js'
+
+<Link to={paths.submission(item.id)}>{item.title}</Link>
+```
+
+- **Responsive:** a l'escriptori la pàgina ocupa el 85% de l'amplada (com HN); en pantalles de
+  750px o menys ocupa tota l'amplada, la barra es divideix en files (logo, enllaços, cercador) i el
+  text és una mica més gran. Fes servir les variables `--hn-*` d'`index.css` per als colors.
+- **Selector d'usuari (FE-03):** `Layout` accepta la prop `userArea`, que es mostra a la dreta de la
+  barra: `<Layout userArea={<UserSelector />} />` a `App.jsx`.
+- **Errors:** cada pàgina té el seu `ErrorBoundary`, així un error en una pàgina no amaga la barra.
+- **Desplegament (FE-05):** com que les rutes són URL reals (`/newest`, `/submissions/7`...), el
+  servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
+  `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
 
 ## Problemes habituals
 
