@@ -4,12 +4,17 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './styles/App.css'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UserSelector from './components/UserSelector.jsx'
 
 function App() {
   const [count, setCount] = useState(0)
 
   return (
     <ErrorBoundary>
+      <header className="app-header">
+        <UserSelector />
+      </header>
+
       <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
