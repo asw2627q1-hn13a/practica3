@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
@@ -13,6 +14,10 @@ import PlaceholderPage from './pages/PlaceholderPage.jsx'
 export default function App() {
   return (
     <ErrorBoundary>
+      <header className="app-header">
+        <UserSelector />
+      </header>
+      
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<PlaceholderPage title="news" story="FE-06" />} />
