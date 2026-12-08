@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import '../../styles/EditProfile.css'
-import { users } from '../../api'
+import { getActiveApiKey, onActiveApiKeyChange, users } from '../../api'
 import ErrorMessage from '../../components/ErrorMessage.jsx'
 import { paths } from '../../routes.js'
 import { IMAGE_ACCEPT, validateImage } from './imageValidation.js'
@@ -15,27 +15,49 @@ const IMAGES = [
 /**
  * Edit profile page (FE-21): /users/:id/edit
  *
- * Form to edit the own profile: about, email, avatar and banner.
+ * Form to edit the own profile: about and email (PUT /users/{id}), a new
+ * avatar and/or banner (PUT /users/{id}/images) and the reset of each image
+ * to the default one (DELETE /users/{id}/images/{kind}).
+ *
+ * Only the owner can edit a profile. The API only sends `email` to the owner
+ * (same check as the profile page of FE-19), so when it is missing the page
+ * says so and does not show the form, and no edit request is ever sent.
+ * The profile is loaded again when the active user changes (user selector).
  */
 export default function EditProfilePage() {
   const { id } = useParams()
-  const [state, setState] = useState({ user: null, error: null, loading: true })
+  const [apiKey, setApiKey] = useState(() => getActiveApiKey())
+  const [reloadCount, setReloadCount] = useState(0)
+  const [result, setResult] = useState(null) // { key, user } | { key, error }
+
+  // Another user chosen in the selector: load the profile again as that user.
+  useEffect(() => {
+    const unsubscribe = onActiveApiKeyChange(setApiKey)
+    return () => {
+      unsubscribe()
+    }
+  }, [])
+
+  // What is being loaded. A result for another key is old, so we show "loading".
+  const key = `${id}|${apiKey}|${reloadCount}`
 
   useEffect(() => {
     const controller = new AbortController()
 
     users
       .getById(id, { signal: controller.signal })
-      .then((user) => setState({ user, error: null, loading: false }))
+      .then((user) => setResult({ key, user }))
       .catch((error) => {
         if (error?.name === 'AbortError') return
-        setState({ user: null, error, loading: false })
+        setResult({ key, error })
       })
 
     return () => controller.abort()
-  }, [id])
+  }, [id, key])
 
-  if (state.loading) {
+  const current = result?.key === key ? result : null
+
+  if (!current) {
     return (
       <p className="edit-profile__status" role="status">
         Carregant…
@@ -43,16 +65,31 @@ export default function EditProfilePage() {
     )
   }
 
-  if (state.error) {
-    return state.error.status === 404 ? (
+  if (current.error) {
+    return current.error.status === 404 ? (
       <p className="edit-profile__status">Aquest usuari no existeix.</p>
     ) : (
-      <ErrorMessage error={state.error} />
+      <ErrorMessage error={current.error} onRetry={() => setReloadCount((n) => n + 1)} />
     )
   }
 
-  // key: a different profile gets a fresh form with its own values.
-  return <EditProfileForm key={state.user.id} user={state.user} />
+  if (!('email' in current.user)) return <NotYourProfile user={current.user} />
+
+  // key: a new load (other profile or other active user) starts a fresh form.
+  return <EditProfileForm key={key} user={current.user} />
+}
+
+/** Shown instead of the form when the profile is not the active user's one. */
+function NotYourProfile({ user }) {
+  return (
+    <article className="edit-profile">
+      <h1 className="edit-profile__title">user: {user.username}</h1>
+      <p className="edit-profile__denied" role="alert">
+        Només pots editar el teu propi perfil.
+      </p>
+      <Link to={paths.user(user.id)}>Torna al perfil</Link>
+    </article>
+  )
 }
 
 function EditProfileForm({ user: initialUser }) {
