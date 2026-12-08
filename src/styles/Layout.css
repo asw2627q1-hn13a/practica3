@@ -1,0 +1,161 @@
+/* Layout and top bar (FE-04). Desktop: centred column like HN.
+   Phones (<= 750px): full width, and the bar is split into rows. */
+
+.hn-page {
+  width: var(--page-width);
+  max-width: var(--page-max-width);
+  min-height: 100vh;
+  margin: 8px auto 0;
+  background: var(--hn-bg);
+}
+
+/* ---- Top bar ---- */
+
+.hn-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 2px 4px;
+  background: var(--hn-orange);
+}
+
+.hn-header a {
+  color: var(--hn-text);
+  text-decoration: none;
+}
+
+.hn-header a:hover {
+  text-decoration: underline;
+}
+
+.hn-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hn-header__logo {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  line-height: 16px;
+  border: 1px solid #fff;
+  text-align: center;
+  font-weight: bold;
+}
+
+.hn-header a.hn-header__logo {
+  color: #fff;
+}
+
+.hn-header__logo:hover {
+  text-decoration: none;
+}
+
+.hn-header__title {
+  font-weight: bold;
+}
+
+.hn-header__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "new | threads | comments | ask | submit" */
+.hn-header__nav li + li::before {
+  content: '|';
+  padding: 0 4px;
+}
+
+/* Current page in white, as on HN. */
+.hn-header__nav a.active {
+  color: #fff;
+}
+
+.hn-search input {
+  width: 12em;
+  padding: 1px 4px;
+  border: 1px solid var(--hn-border);
+  border-radius: 0;
+  background: #fff;
+}
+
+.hn-header__user {
+  margin-left: auto;
+}
+
+/* ---- Content ---- */
+
+.hn-main {
+  padding: 10px 8px 24px;
+}
+
+.page-title {
+  font-size: 1.1rem;
+}
+
+/* Only visible when it gets the keyboard focus. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 10;
+  padding: 4px 8px;
+  background: #fff;
+  border: 1px solid var(--hn-text);
+}
+
+/* ---- Phones ---- */
+
+@media (max-width: 750px) {
+  .hn-page {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .hn-header {
+    padding: 6px 8px;
+  }
+
+  /* Row 1: logo + title (+ user area on the right). Row 2: links. Row 3: search. */
+  .hn-header__brand {
+    order: 1;
+  }
+
+  .hn-header__user {
+    order: 2;
+  }
+
+  .hn-header__nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .hn-search {
+    order: 4;
+    flex-basis: 100%;
+  }
+
+  /* Bigger touch targets. */
+  .hn-header__nav a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+
+  .hn-search input {
+    width: 100%;
+    padding: 6px 8px;
+  }
+
+  .hn-main {
+    padding: 10px 8px 24px;
+  }
+}
