@@ -54,12 +54,34 @@ export default function EditProfilePage() {
   return <EditProfileForm key={state.user.id} user={state.user} />
 }
 
-function EditProfileForm({ user }) {
-  const [about, setAbout] = useState(user.about ?? '')
-  const [email, setEmail] = useState(user.email ?? '')
+function EditProfileForm({ user: initialUser }) {
+  const [user, setUser] = useState(initialUser) // last profile sent by the API
+  const [about, setAbout] = useState(initialUser.about ?? '')
+  const [email, setEmail] = useState(initialUser.email ?? '')
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [busy, setBusy] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (busy) return
+
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const updated = await users.update(user.id, { about, email })
+      setUser(updated)
+      // The API trims the values and stores '' as null: show what was saved.
+      setAbout(updated.about ?? '')
+      setEmail(updated.email ?? '')
+      setNotice('Perfil actualitzat.')
+    } catch (requestError) {
+      // The form keeps what the user typed; the error (with the 422 fields) is shown.
+      setError(requestError)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -71,7 +93,8 @@ function EditProfileForm({ user }) {
         <img className="edit-profile__avatar" src={user.avatar_url} alt={`avatar de ${user.username}`} />
       </header>
 
-      <form className="edit-profile__form" onSubmit={handleSubmit}>
+      {/* noValidate: the API checks the email and its 422 is shown in the form. */}
+      <form className="edit-profile__form" onSubmit={handleSubmit} noValidate>
         <label className="edit-profile__field">
           <span>about:</span>
           <textarea name="about" rows={6} value={about} onChange={(event) => setAbout(event.target.value)} />
@@ -96,8 +119,17 @@ function EditProfileForm({ user }) {
           </div>
         ))}
 
+        <ErrorMessage error={error} />
+        {notice && (
+          <p className="edit-profile__notice" role="status">
+            {notice}
+          </p>
+        )}
+
         <div className="edit-profile__actions">
-          <button type="submit">desa</button>
+          <button type="submit" disabled={busy}>
+            desa
+          </button>
           <Link to={paths.user(user.id)}>cancel·la</Link>
         </div>
       </form>
