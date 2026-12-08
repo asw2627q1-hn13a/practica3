@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setActiveApiKey } from '@/api'
 import SubmissionsPage from '@/pages/SubmissionsPage.jsx'
-import { callOf, jsonResponse, mockFetch } from '../../helpers.js'
+import { callOf, jsonResponse, mockFetch } from '../helpers.js'
 
 const submission = (over = {}) => ({
   id: 1,

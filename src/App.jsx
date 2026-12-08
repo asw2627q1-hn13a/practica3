@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
-import SubmissionsPage from './features/submissions/SubmissionsPage.jsx'
+import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 
