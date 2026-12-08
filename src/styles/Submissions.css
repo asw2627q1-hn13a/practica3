@@ -1,39 +1,9 @@
 .submissions {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem;
   text-align: left;
 }
 
-.submissions__tabs {
-  display: flex;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
-}
-
-.submissions__tab {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--accent-border, #ccc);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.submissions__tab.is-active {
-  background: var(--accent, #ff6600);
-  border-color: var(--accent, #ff6600);
-  color: #fff;
-}
-
-.submissions__tab:focus-visible {
-  outline: 2px solid var(--accent, #ff6600);
-  outline-offset: 2px;
-}
-
 .submissions__state {
-  color: #666;
+  color: var(--hn-muted);
 }
 
 .submission-list {
@@ -52,7 +22,7 @@
 
 .submission__rank {
   min-width: 1.5rem;
-  color: #999;
+  color: var(--hn-muted);
   text-align: right;
 }
 
@@ -72,14 +42,14 @@
 }
 
 .submission__domain {
-  color: #999;
+  color: var(--hn-muted);
   font-size: 0.8rem;
 }
 
 .submission__meta {
   margin: 0.15rem 0 0;
   font-size: 0.8rem;
-  color: #666;
+  color: var(--hn-muted);
 }
 
 .submission__comments {

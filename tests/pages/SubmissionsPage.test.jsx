@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setActiveApiKey } from '@/api'
-import SubmissionsPage from '@/features/submissions/SubmissionsPage.jsx'
+import SubmissionsPage from '@/pages/SubmissionsPage.jsx'
 import { callOf, jsonResponse, mockFetch } from '../../helpers.js'
 
 const submission = (over = {}) => ({
@@ -19,6 +20,14 @@ const submission = (over = {}) => ({
   ...over,
 })
 
+/** Renders the page inside a router (the items contain links). */
+const renderPage = (list) =>
+  render(
+    <MemoryRouter>
+      <SubmissionsPage list={list} />
+    </MemoryRouter>,
+  )
+
 beforeEach(() => {
   setActiveApiKey('test-key')
 })
@@ -27,22 +36,26 @@ describe('SubmissionsPage', () => {
   it('loads and shows the news listing', async () => {
     const fetchMock = mockFetch(jsonResponse(200, [submission({ title: 'Hello world' })]))
 
-    render(<SubmissionsPage />)
+    renderPage()
 
     expect(await screen.findByText('Hello world')).toBeTruthy()
     expect(callOf(fetchMock, 0)[0]).toContain('list=news')
   })
 
-  it('switches to another listing and refetches with the right list param', async () => {
+  it('shows another listing when the list prop changes and refetches with the right list param', async () => {
     const fetchMock = mockFetch(
       jsonResponse(200, [submission({ id: 1, title: 'News item' })]),
       jsonResponse(200, [submission({ id: 2, title: 'Newest item' })]),
     )
 
-    render(<SubmissionsPage />)
+    const { rerender } = renderPage('news')
     await screen.findByText('News item')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Newest' }))
+    rerender(
+      <MemoryRouter>
+        <SubmissionsPage list="newest" />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText('Newest item')).toBeTruthy()
     expect(callOf(fetchMock, 1)[0]).toContain('list=newest')
@@ -51,7 +64,7 @@ describe('SubmissionsPage', () => {
   it('shows an empty state when there are no submissions', async () => {
     mockFetch(jsonResponse(200, []))
 
-    render(<SubmissionsPage />)
+    renderPage()
 
     expect(await screen.findByText(/no hi ha cap submission/i)).toBeTruthy()
   })
@@ -59,7 +72,7 @@ describe('SubmissionsPage', () => {
   it('shows an error with a retry button when the API fails', async () => {
     mockFetch(jsonResponse(500, { message: 'Boom' }))
 
-    render(<SubmissionsPage />)
+    renderPage()
 
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()

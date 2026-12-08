@@ -1,4 +1,6 @@
-import { relativeTime } from '../../utils/relativeTime.js'
+import { Link } from 'react-router'
+import { paths } from '../routes.js'
+import { relativeTime } from '../utils/relativeTime.js'
 
 const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
 
@@ -14,22 +16,23 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
 export default function SubmissionItem({ submission, rank }) {
   const { id, title, url, domain, submission_type, points, comments_count, user, created_at } = submission
 
-  const detailHref = `/submissions/${id}`
+  const detailHref = paths.submission(id)
   const isExternal = submission_type === 'url' && Boolean(url)
-  const titleHref = isExternal ? url : detailHref
 
   return (
     <li className="submission">
       {rank != null && <span className="submission__rank">{rank}.</span>}
       <div className="submission__main">
         <p className="submission__title">
-          <a
-            className="submission__link"
-            href={titleHref}
-            {...(isExternal ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
-          >
-            {title}
-          </a>
+          {isExternal ? (
+            <a className="submission__link" href={url} target="_blank" rel="noreferrer noopener">
+              {title}
+            </a>
+          ) : (
+            <Link className="submission__link" to={detailHref}>
+              {title}
+            </Link>
+          )}
           {domain && <span className="submission__domain"> ({domain})</span>}
         </p>
         <p className="submission__meta">
@@ -41,9 +44,9 @@ export default function SubmissionItem({ submission, rank }) {
             {relativeTime(created_at)}
           </time>
           {' · '}
-          <a className="submission__comments" href={detailHref}>
+          <Link className="submission__comments" to={detailHref}>
             {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
-          </a>
+          </Link>
         </p>
       </div>
     </li>
