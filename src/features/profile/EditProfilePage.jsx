@@ -4,6 +4,7 @@ import '../../styles/EditProfile.css'
 import { users } from '../../api'
 import ErrorMessage from '../../components/ErrorMessage.jsx'
 import { paths } from '../../routes.js'
+import { IMAGE_ACCEPT, validateImage } from './imageValidation.js'
 
 /** The two images of a profile, with the text used in buttons and messages. */
 const IMAGES = [
@@ -58,20 +59,40 @@ function EditProfileForm({ user: initialUser }) {
   const [user, setUser] = useState(initialUser) // last profile sent by the API
   const [about, setAbout] = useState(initialUser.about ?? '')
   const [email, setEmail] = useState(initialUser.email ?? '')
+  const [files, setFiles] = useState({ avatar: null, banner: null })
+  const [fileErrors, setFileErrors] = useState({ avatar: null, banner: null })
+  const [fileInputsVersion, setFileInputsVersion] = useState(0) // changing it empties the file inputs
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
 
+  function handleFileChange(kind, event) {
+    const file = event.target.files?.[0] ?? null
+    setFiles((previous) => ({ ...previous, [kind]: file }))
+    setFileErrors((previous) => ({ ...previous, [kind]: validateImage(file) }))
+    setNotice(null)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     if (busy) return
+    // A chosen file is not valid: nothing is sent until it is changed.
+    if (fileErrors.avatar || fileErrors.banner) return
 
     setBusy(true)
     setError(null)
     setNotice(null)
     try {
-      const updated = await users.update(user.id, { about, email })
+      let updated = await users.update(user.id, { about, email })
       setUser(updated)
+
+      if (files.avatar || files.banner) {
+        updated = await users.uploadImages(user.id, files)
+        setUser(updated)
+        setFiles({ avatar: null, banner: null })
+        setFileInputsVersion((n) => n + 1)
+      }
+
       // The API trims the values and stores '' as null: show what was saved.
       setAbout(updated.about ?? '')
       setEmail(updated.email ?? '')
@@ -110,11 +131,14 @@ function EditProfileForm({ user: initialUser }) {
             <label htmlFor={`edit-profile-${image.kind}`}>{image.kind}:</label>
             <div className="edit-profile__image-controls">
               <input
+                key={fileInputsVersion}
                 id={`edit-profile-${image.kind}`}
                 type="file"
                 name={image.kind}
-                accept="image/png,image/jpeg,image/gif,image/webp"
+                accept={IMAGE_ACCEPT}
+                onChange={(event) => handleFileChange(image.kind, event)}
               />
+              {fileErrors[image.kind] && <p className="edit-profile__field-error">{fileErrors[image.kind]}</p>}
             </div>
           </div>
         ))}
