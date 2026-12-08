@@ -105,6 +105,23 @@ function EditProfileForm({ user: initialUser }) {
     }
   }
 
+  async function handleReset({ kind, name, resetDone }) {
+    if (busy) return
+    if (!window.confirm(`Segur que vols restablir ${name} a la imatge per defecte?`)) return
+
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      setUser(await users.resetImage(user.id, kind))
+      setNotice(resetDone)
+    } catch (requestError) {
+      setError(requestError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <article className="edit-profile">
       <h1 className="edit-profile__title">user: {user.username}</h1>
@@ -138,6 +155,9 @@ function EditProfileForm({ user: initialUser }) {
                 accept={IMAGE_ACCEPT}
                 onChange={(event) => handleFileChange(image.kind, event)}
               />
+              <button type="button" disabled={busy} onClick={() => handleReset(image)}>
+                restableix {image.name}
+              </button>
               {fileErrors[image.kind] && <p className="edit-profile__field-error">{fileErrors[image.kind]}</p>}
             </div>
           </div>
