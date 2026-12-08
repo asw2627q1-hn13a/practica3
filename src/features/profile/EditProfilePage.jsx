@@ -1,0 +1,106 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import '../../styles/EditProfile.css'
+import { users } from '../../api'
+import ErrorMessage from '../../components/ErrorMessage.jsx'
+import { paths } from '../../routes.js'
+
+/** The two images of a profile, with the text used in buttons and messages. */
+const IMAGES = [
+  { kind: 'avatar', name: "l'avatar", resetDone: "S'ha restablert l'avatar." },
+  { kind: 'banner', name: 'el banner', resetDone: "S'ha restablert el banner." },
+]
+
+/**
+ * Edit profile page (FE-21): /users/:id/edit
+ *
+ * Form to edit the own profile: about, email, avatar and banner.
+ */
+export default function EditProfilePage() {
+  const { id } = useParams()
+  const [state, setState] = useState({ user: null, error: null, loading: true })
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    users
+      .getById(id, { signal: controller.signal })
+      .then((user) => setState({ user, error: null, loading: false }))
+      .catch((error) => {
+        if (error?.name === 'AbortError') return
+        setState({ user: null, error, loading: false })
+      })
+
+    return () => controller.abort()
+  }, [id])
+
+  if (state.loading) {
+    return (
+      <p className="edit-profile__status" role="status">
+        Carregant…
+      </p>
+    )
+  }
+
+  if (state.error) {
+    return state.error.status === 404 ? (
+      <p className="edit-profile__status">Aquest usuari no existeix.</p>
+    ) : (
+      <ErrorMessage error={state.error} />
+    )
+  }
+
+  // key: a different profile gets a fresh form with its own values.
+  return <EditProfileForm key={state.user.id} user={state.user} />
+}
+
+function EditProfileForm({ user }) {
+  const [about, setAbout] = useState(user.about ?? '')
+  const [email, setEmail] = useState(user.email ?? '')
+
+  function handleSubmit(event) {
+    event.preventDefault()
+  }
+
+  return (
+    <article className="edit-profile">
+      <h1 className="edit-profile__title">user: {user.username}</h1>
+
+      <header className="edit-profile__images">
+        <img className="edit-profile__banner" src={user.banner_url} alt={`banner de ${user.username}`} />
+        <img className="edit-profile__avatar" src={user.avatar_url} alt={`avatar de ${user.username}`} />
+      </header>
+
+      <form className="edit-profile__form" onSubmit={handleSubmit}>
+        <label className="edit-profile__field">
+          <span>about:</span>
+          <textarea name="about" rows={6} value={about} onChange={(event) => setAbout(event.target.value)} />
+        </label>
+
+        <label className="edit-profile__field">
+          <span>email:</span>
+          <input type="email" name="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </label>
+
+        {IMAGES.map((image) => (
+          <div className="edit-profile__field" key={image.kind}>
+            <label htmlFor={`edit-profile-${image.kind}`}>{image.kind}:</label>
+            <div className="edit-profile__image-controls">
+              <input
+                id={`edit-profile-${image.kind}`}
+                type="file"
+                name={image.kind}
+                accept="image/png,image/jpeg,image/gif,image/webp"
+              />
+            </div>
+          </div>
+        ))}
+
+        <div className="edit-profile__actions">
+          <button type="submit">desa</button>
+          <Link to={paths.user(user.id)}>cancel·la</Link>
+        </div>
+      </form>
+    </article>
+  )
+}
