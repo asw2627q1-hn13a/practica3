@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import App from '@/App.jsx'
 import Layout from '@/components/Layout.jsx'
 import { jsonResponse, mockFetch } from '../helpers.js'
@@ -20,6 +20,12 @@ function CurrentUrl() {
   const { pathname, search } = useLocation()
   return <output data-testid="url">{pathname + search}</output>
 }
+
+// The listing routes (/, /newest, /ask) render the real submissions page (FE-06),
+// which fetches its list: answer with an empty one.
+beforeEach(() => {
+  mockFetch(jsonResponse(200, []))
+})
 
 const nav = () => screen.getByRole('navigation', { name: 'Main' })
 const currentUrl = () => screen.getByTestId('url').textContent
@@ -81,11 +87,6 @@ describe('Layout (FE-04)', () => {
 
 describe('Search box', () => {
   const searchBox = () => screen.getByRole('searchbox', { name: 'Search submissions' })
-
-  // The search page (FE-07) fetches its results, so navigating to /search triggers
-  // a request. Stub fetch (empty results) to keep these navigation tests off the network.
-  beforeEach(() => mockFetch(jsonResponse(200, [])))
-  afterEach(() => vi.unstubAllGlobals())
 
   it('opens the search page with the query', () => {
     // React 19 builds a FormData of the form when a submit starts a navigation,
