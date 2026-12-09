@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import CommentPage from './pages/CommentPage.jsx'
+import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import EditProfilePage from './features/profile/EditProfilePage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -14,12 +17,16 @@ import PlaceholderPage from './pages/PlaceholderPage.jsx'
 export default function App() {
   return (
     <ErrorBoundary>
+      <header className="app-header">
+        <UserSelector />
+      </header>
+
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<PlaceholderPage title="news" story="FE-06" />} />
-          <Route path="news" element={<PlaceholderPage title="news" story="FE-06" />} />
-          <Route path="newest" element={<PlaceholderPage title="new" story="FE-06" />} />
-          <Route path="ask" element={<PlaceholderPage title="ask" story="FE-06" />} />
+          <Route index element={<SubmissionsPage list="news" />} />
+          <Route path="news" element={<SubmissionsPage list="news" />} />
+          <Route path="newest" element={<SubmissionsPage list="newest" />} />
+          <Route path="ask" element={<SubmissionsPage list="ask" />} />
           <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
 
           <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
@@ -36,7 +43,7 @@ export default function App() {
           <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
 
           <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
-          <Route path="users/:id/edit" element={<PlaceholderPage title="edit profile" story="FE-21" />} />
+          <Route path="users/:id/edit" element={<EditProfilePage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
