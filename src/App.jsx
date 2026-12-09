@@ -6,6 +6,7 @@ import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
@@ -44,7 +45,7 @@ export default function App() {
           <Route path="hidden" element={<PlaceholderPage title="hidden" story="FE-20" />} />
           <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
 
-          <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
+          <Route path="users/:id" element={<ProfilePage />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />
 
           <Route path="*" element={<NotFoundPage />} />

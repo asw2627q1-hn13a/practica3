@@ -401,6 +401,22 @@ confirmació). El botó `desa` envia about i email i, si s'ha triat algun fitxer
   Si no, la pàgina ho indica i no mostra el formulari (no s'envia cap petició d'edició).
 - Si es canvia d'usuari amb el selector, la pàgina torna a carregar el perfil.
 
+## Perfil d'usuari (FE-19)
+
+`/users/:id` (`src/pages/ProfilePage.jsx`) mostra el perfil com la web de Rails: banner, avatar,
+`usuari`, `creat`, `karma` i `sobre mi`. A sota hi ha l'activitat de l'usuari
+(`src/components/UserActivity.jsx`) en quatre pestanyes: submissions, comentaris, submissions
+preferides i comentaris preferits. La pestanya oberta va a la URL (`/users/2?activity=comments`),
+així es pot enllaçar i el botó enrere funciona. Les submissions es mostren amb `SubmissionList`
+(FE-06) i els comentaris amb `CommentItem`.
+
+L'API només envia l'`email` a l'usuari mateix: si hi és, és el perfil de l'usuari actiu i la pàgina
+mostra també el correu i els enllaços `edita el perfil` (FE-21), `amagades` i `votades` (FE-20). Si es
+tria un altre usuari al selector, el perfil es torna a carregar.
+
+Per carregar dades amb estat de càrrega, error i reintent hi ha `useApiData`
+(`src/utils/useApiData.js`), que cancel·la la petició anterior quan canvien les dependències.
+
 ## Problemes habituals
 
 - **`Network Error` o error de CORS a la consola del navegador:** el backend no permet
