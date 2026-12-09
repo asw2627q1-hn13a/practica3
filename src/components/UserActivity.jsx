@@ -7,7 +7,7 @@ import ErrorMessage from './ErrorMessage.jsx'
 import SubmissionList from './SubmissionList.jsx'
 
 const CommentList = ({ items }) => (
-  <ol className="comment-list">
+  <ol className="comment-item-list">
     {items.map((comment) => (
       <CommentItem key={comment.id} comment={comment} />
     ))}
