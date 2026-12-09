@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Layout from './components/Layout.jsx'
+import CommentPage from './pages/CommentPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 
@@ -26,7 +27,7 @@ export default function App() {
           <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
 
           <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
-          <Route path="comments/:id" element={<PlaceholderPage title="comment" story="FE-13" />} />
+          <Route path="comments/:id" element={<CommentPage />} />
           <Route path="comments/:id/edit" element={<PlaceholderPage title="edit comment" story="FE-12" />} />
           <Route path="threads" element={<PlaceholderPage title="threads" story="FE-15" />} />
 
