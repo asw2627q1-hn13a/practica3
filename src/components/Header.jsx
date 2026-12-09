@@ -11,7 +11,7 @@ export default function Header({ userArea = null }) {
   return (
     <header className="hn-header">
       <div className="hn-header__brand">
-        <Link to={paths.news} className="hn-header__logo" aria-label="Hacker News home">
+        <Link to={paths.news} className="hn-header__logo" aria-label="Inici de Hacker News">
           Y
         </Link>
         <Link to={paths.news} className="hn-header__title">
@@ -19,7 +19,7 @@ export default function Header({ userArea = null }) {
         </Link>
       </div>
 
-      <nav className="hn-header__nav" aria-label="Main">
+      <nav className="hn-header__nav" aria-label="Principal">
         <ul>
           {navLinks.map(({ to, label }) => (
             <li key={to}>

@@ -23,7 +23,7 @@ describe('ErrorMessage', () => {
 
   it('shows the network error message', () => {
     render(<ErrorMessage error={ApiError.network()} />)
-    expect(screen.getByRole('alert').textContent).toContain('Cannot reach the server')
+    expect(screen.getByRole('alert').textContent).toContain('No es pot connectar amb el servidor')
   })
 
   it('shows a retry button only when onRetry is given', () => {
@@ -32,7 +32,7 @@ describe('ErrorMessage', () => {
     expect(screen.queryByRole('button')).toBeNull()
 
     rerender(<ErrorMessage error="Oops" onRetry={onRetry} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Torna-ho a provar' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 })

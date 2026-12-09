@@ -85,7 +85,7 @@ describe('HiddenPage', () => {
     renderPage(<HiddenPage />)
 
     expect((await screen.findByRole('alert')).textContent).toContain('You can only see your own hidden submissions')
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Torna-ho a provar' }))
 
     expect(await screen.findByText('Back again')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(2)

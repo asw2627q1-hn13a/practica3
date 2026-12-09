@@ -8,7 +8,7 @@ import { fieldErrorMessages } from '../api'
 export default function ErrorMessage({ error, onRetry }) {
   if (!error) return null
 
-  const message = typeof error === 'string' ? error : error.message || 'Something went wrong.'
+  const message = typeof error === 'string' ? error : error.message || 'Alguna cosa ha fallat.'
   const fieldErrors = typeof error === 'string' ? [] : fieldErrorMessages(error)
 
   return (
@@ -23,7 +23,7 @@ export default function ErrorMessage({ error, onRetry }) {
       )}
       {onRetry && (
         <button type="button" className="error-message__retry" onClick={onRetry}>
-          Try again
+          Torna-ho a provar
         </button>
       )}
     </div>

@@ -7,7 +7,7 @@ export default function PlaceholderPage({ title, story }) {
     <section className="placeholder-page">
       <h1 className="page-title">{title}</h1>
       <p className="muted">
-        This page is not available yet{story ? ` (${story})` : ''}.
+        Aquesta pàgina encara no està disponible{story ? ` (${story})` : ''}.
       </p>
     </section>
   )
