@@ -6,9 +6,9 @@ import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
-import ProfilePage from './pages/ProfilePage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
