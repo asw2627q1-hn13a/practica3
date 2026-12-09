@@ -316,6 +316,9 @@ src/
 │   ├── Layout.jsx            # marc comú: barra superior + pàgina actual (FE-04)
 │   ├── Header.jsx            # barra taronja: logo, enllaços, cercador, zona d'usuari
 │   ├── SearchBox.jsx         # cercador de la barra (obre /search?q=...)
+│   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
+│   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
+│   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
 ├── features/             # pàgines agrupades per funcionalitat
@@ -323,17 +326,20 @@ src/
 │       ├── EditProfilePage.jsx   # /users/:id/edit
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
+│   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
+    ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
 ├── api/
-└── components/
+├── components/
+└── pages/
 ```
 
 Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),

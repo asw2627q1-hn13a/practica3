@@ -72,9 +72,26 @@ describe('Layout (FE-04)', () => {
     }
   })
 
-  it('has a page for the detail routes', () => {
+  it('has a page for the detail routes', async () => {
+    // /submissions/:id renders the real detail page (FE-08), which fetches the
+    // submission: answer with one and check its title is shown.
+    mockFetch(
+      jsonResponse(200, {
+        id: 7,
+        title: 'A submission',
+        url: null,
+        domain: null,
+        submission_type: 'text',
+        text: 'body',
+        points: 1,
+        comments_count: 0,
+        user: { id: 2, username: 'alice' },
+        created_at: '2026-12-01T10:00:00Z',
+        comments: [],
+      }),
+    )
     renderAt('/submissions/7')
-    expect(screen.getByRole('heading', { name: 'submission' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'A submission' })).toBeTruthy()
   })
 
   it('shows a not found page, with the top bar, for unknown URLs', () => {

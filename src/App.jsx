@@ -3,6 +3,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import SubmissionsPage from './pages/SubmissionsPage.jsx'
+import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
@@ -29,7 +30,7 @@ export default function App() {
           <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
 
           <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
-          <Route path="submissions/:id" element={<PlaceholderPage title="submission" story="FE-08" />} />
+          <Route path="submissions/:id" element={<SubmissionDetailPage />} />
           <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
 
           <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
