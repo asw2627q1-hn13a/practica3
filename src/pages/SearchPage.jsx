@@ -108,7 +108,7 @@ export default function SearchPage() {
 
   return (
     <section className="search-page">
-      <h1 className="page-title">search</h1>
+      <h1 className="page-title">cerca</h1>
       {query && <p className="search-page__query muted">Resultats per «{query}»</p>}
       {body}
     </section>

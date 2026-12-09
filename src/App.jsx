@@ -34,16 +34,16 @@ export default function App() {
 
           <Route path="submit" element={<SubmitPage />} />
           <Route path="submissions/:id" element={<SubmissionDetailPage />} />
-          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
+          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edita la submission" story="FE-10" />} />
 
-          <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
-          <Route path="comments/:id" element={<PlaceholderPage title="comment" story="FE-13" />} />
-          <Route path="comments/:id/edit" element={<PlaceholderPage title="edit comment" story="FE-12" />} />
-          <Route path="threads" element={<PlaceholderPage title="threads" story="FE-15" />} />
+          <Route path="comments" element={<PlaceholderPage title="comentaris" story="FE-14" />} />
+          <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
+          <Route path="comments/:id/edit" element={<PlaceholderPage title="edita el comentari" story="FE-12" />} />
+          <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
 
-          <Route path="favorites" element={<PlaceholderPage title="favorites" story="FE-17" />} />
-          <Route path="hidden" element={<PlaceholderPage title="hidden" story="FE-20" />} />
-          <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
+          <Route path="favorites" element={<PlaceholderPage title="preferits" story="FE-17" />} />
+          <Route path="hidden" element={<PlaceholderPage title="amagades" story="FE-20" />} />
+          <Route path="upvoted" element={<PlaceholderPage title="votades" story="FE-20" />} />
 
           <Route path="users/:id" element={<ProfilePage />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />

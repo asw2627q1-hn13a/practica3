@@ -190,7 +190,7 @@ const { points } = await votes.voteSubmission(7)            // POST /submissions
   `error.existingSubmissionId` és la submission que ja la tenia. `fieldErrorMessages(error)` converteix
   els errors per camp en una llista de textos.
 - **Backend aturat:** si no hi ha resposta, l'error té `code: 'network_error'` i un missatge
-  comprensible (*Cannot reach the server...*). El component `ErrorMessage` el mostra, i
+  comprensible (*No es pot connectar amb el servidor...*). El component `ErrorMessage` el mostra, i
   `ErrorBoundary` evita la pàgina en blanc davant d'errors no controlats.
 
 ```jsx

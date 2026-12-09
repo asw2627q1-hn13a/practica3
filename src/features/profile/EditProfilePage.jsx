@@ -83,7 +83,7 @@ export default function EditProfilePage() {
 function NotYourProfile({ user }) {
   return (
     <article className="edit-profile">
-      <h1 className="edit-profile__title">user: {user.username}</h1>
+      <h1 className="edit-profile__title">usuari: {user.username}</h1>
       <p className="edit-profile__denied" role="alert">
         Només pots editar el teu propi perfil.
       </p>
@@ -161,7 +161,7 @@ function EditProfileForm({ user: initialUser }) {
 
   return (
     <article className="edit-profile">
-      <h1 className="edit-profile__title">user: {user.username}</h1>
+      <h1 className="edit-profile__title">usuari: {user.username}</h1>
 
       <header className="edit-profile__images">
         <img className="edit-profile__banner" src={user.banner_url} alt={`banner de ${user.username}`} />
@@ -171,12 +171,12 @@ function EditProfileForm({ user: initialUser }) {
       {/* noValidate: the API checks the email and its 422 is shown in the form. */}
       <form className="edit-profile__form" onSubmit={handleSubmit} noValidate>
         <label className="edit-profile__field">
-          <span>about:</span>
+          <span>sobre mi:</span>
           <textarea name="about" rows={6} value={about} onChange={(event) => setAbout(event.target.value)} />
         </label>
 
         <label className="edit-profile__field">
-          <span>email:</span>
+          <span>correu:</span>
           <input type="email" name="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
 

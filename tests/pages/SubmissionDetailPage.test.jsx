@@ -109,7 +109,7 @@ describe('SubmissionDetailPage (FE-08)', () => {
 
     renderDetail()
 
-    const retry = await screen.findByRole('button', { name: 'Try again' })
+    const retry = await screen.findByRole('button', { name: 'Torna-ho a provar' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     fireEvent.click(retry)
