@@ -30,7 +30,7 @@ export default function App() {
           <Route path="ask" element={<SubmissionsPage list="ask" />} />
           <Route path="search" element={<SearchPage />} />
 
-          <Route path="submit" element={<PlaceholderPage title="envia" story="FE-09" />} />
+          <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
           <Route path="submissions/:id" element={<SubmissionDetailPage />} />
           <Route path="submissions/:id/edit" element={<PlaceholderPage title="edita la submission" story="FE-10" />} />
 
@@ -43,7 +43,7 @@ export default function App() {
           <Route path="hidden" element={<PlaceholderPage title="amagades" story="FE-20" />} />
           <Route path="upvoted" element={<PlaceholderPage title="votades" story="FE-20" />} />
 
-          <Route path="users/:id" element={<PlaceholderPage title="perfil" story="FE-19" />} />
+          <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />
 
           <Route path="*" element={<NotFoundPage />} />
