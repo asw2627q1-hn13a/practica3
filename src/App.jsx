@@ -7,6 +7,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
 import HiddenPage from './features/privateLists/HiddenPage.jsx'
+import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -40,7 +41,7 @@ export default function App() {
 
           <Route path="favorites" element={<PlaceholderPage title="favorites" story="FE-17" />} />
           <Route path="hidden" element={<HiddenPage />} />
-          <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
+          <Route path="upvoted" element={<UpvotedPage />} />
 
           <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />
