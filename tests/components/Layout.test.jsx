@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import App from '@/App.jsx'
 import Layout from '@/components/Layout.jsx'
+import { jsonResponse, mockFetch } from '../helpers.js'
 
 /** Renders the whole application at the given URL. */
 function renderAt(url) {
@@ -19,6 +20,12 @@ function CurrentUrl() {
   const { pathname, search } = useLocation()
   return <output data-testid="url">{pathname + search}</output>
 }
+
+// The listing routes (/, /newest, /ask) render the real submissions page (FE-06),
+// which fetches its list: answer with an empty one.
+beforeEach(() => {
+  mockFetch(jsonResponse(200, []))
+})
 
 const nav = () => screen.getByRole('navigation', { name: 'Main' })
 const currentUrl = () => screen.getByTestId('url').textContent
@@ -65,9 +72,26 @@ describe('Layout (FE-04)', () => {
     }
   })
 
-  it('has a page for the detail routes', () => {
+  it('has a page for the detail routes', async () => {
+    // /submissions/:id renders the real detail page (FE-08), which fetches the
+    // submission: answer with one and check its title is shown.
+    mockFetch(
+      jsonResponse(200, {
+        id: 7,
+        title: 'A submission',
+        url: null,
+        domain: null,
+        submission_type: 'text',
+        text: 'body',
+        points: 1,
+        comments_count: 0,
+        user: { id: 2, username: 'alice' },
+        created_at: '2026-12-01T10:00:00Z',
+        comments: [],
+      }),
+    )
     renderAt('/submissions/7')
-    expect(screen.getByRole('heading', { name: 'submission' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'A submission' })).toBeTruthy()
   })
 
   it('shows a not found page, with the top bar, for unknown URLs', () => {

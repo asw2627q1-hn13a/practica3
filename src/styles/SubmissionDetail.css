@@ -1,0 +1,92 @@
+.submission-detail {
+  max-width: 48rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.submission-detail__title {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.submission-detail__link,
+.submission-detail__author,
+.comment__author,
+.comment__time {
+  color: inherit;
+  text-decoration: none;
+}
+
+.submission-detail__link:hover,
+.submission-detail__author:hover,
+.comment__author:hover,
+.comment__time:hover {
+  text-decoration: underline;
+}
+
+.submission-detail__domain {
+  color: var(--hn-muted);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.submission-detail__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+}
+
+.submission-detail__text {
+  margin-top: 0.75rem;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.submission-detail__state {
+  text-align: center;
+}
+
+.submission-detail__comments {
+  margin-top: 1.5rem;
+}
+
+.comment-list,
+.comment__replies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment {
+  padding: 0.5rem 0;
+}
+
+.comment__replies {
+  margin-top: 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--hn-border);
+}
+
+/* Deep threads stop indenting so the text keeps a usable width on mobile. */
+.comment__replies .comment__replies .comment__replies .comment__replies {
+  padding-left: 0;
+  border-left: none;
+}
+
+.comment__meta {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.comment__author {
+  font-weight: 600;
+}
+
+.comment__body {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

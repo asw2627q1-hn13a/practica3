@@ -1,21 +1,6 @@
 /* Submit page (FE-09). Same layout as the HN / Rails submit form:
    label column on the left, fields on the right. Phones: one column. */
 
-.submit-page {
-  padding: 10px 8px 20px;
-}
-
-.submit-page__title {
-  margin: 0 0 10px;
-  font-size: 1.1rem;
-  font-weight: normal;
-}
-
-.submit-page__notice {
-  margin: 0 0 10px;
-  color: var(--hn-muted);
-}
-
 .submit-form {
   display: grid;
   gap: 8px;

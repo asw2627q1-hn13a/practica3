@@ -263,12 +263,11 @@ tests/
 │   ├── activeUser.test.js        # api-key de l'usuari actiu
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
 ├── routes.test.js                # rutes de src/routes.js
-├── components/
-│   ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
-│   └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
-└── features/
-    └── submit/
-        └── SubmitPage.test.jsx   # crear una submission: url, ask, errors 422/409 (FE-09)
+├── features/
+│   └── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+└── components/
+    ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
+    └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
 ```
 
 - Per provar un component o una pàgina que fa servir enllaços o rutes, renderitza'l dins d'un
@@ -317,29 +316,34 @@ src/
 │   ├── Layout.jsx            # marc comú: barra superior + pàgina actual (FE-04)
 │   ├── Header.jsx            # barra taronja: logo, enllaços, cercador, zona d'usuari
 │   ├── SearchBox.jsx         # cercador de la barra (obre /search?q=...)
+│   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
+│   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
+│   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
-├── features/             # pàgines de cada funcionalitat, amb els seus components
-│   └── submit/
-│       └── SubmitPage.jsx        # /submit: crear una submission (FE-09)
-├── pages/                # pàgines generals
+├── features/             # pàgines agrupades per funcionalitat
+│   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
+│       ├── EditProfilePage.jsx   # /users/:id/edit
+│       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
+├── pages/                # una pàgina per ruta
+│   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
-    ├── Submit.css            # formulari de /submit
+    ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
+    ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
 ├── api/
 ├── components/
-└── features/
+└── pages/
 ```
 
-Convencions: la pàgina d'una història va a `src/features/<funcionalitat>/` amb els components que
-només fa servir ella; un component compartit va a `src/components/`. El CSS va a `src/styles/` i
-el test a la mateixa ruta dins de `tests/`.
+Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
+el seu CSS a `src/styles/` i el seu test a `tests/components/`.
 
 ## Layout i navegació (FE-04)
 
@@ -383,6 +387,19 @@ import { paths } from '../routes.js'
 - **Desplegament (FE-05):** com que les rutes són URL reals (`/newest`, `/submissions/7`...), el
   servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
   `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
+
+## Editar el perfil (FE-21)
+
+`/users/:id/edit` (`src/features/profile/EditProfilePage.jsx`) permet a l'usuari actiu editar el seu
+perfil: `about` i `email` (`PUT /users/{id}`), un avatar i/o un banner nous (`PUT /users/{id}/images`,
+multipart) i restablir cada imatge a la per defecte (`DELETE /users/{id}/images/{kind}`, amb
+confirmació). El botó `desa` envia about i email i, si s'ha triat algun fitxer, les imatges.
+
+- Les imatges es validen al client abans d'enviar-les (PNG, JPEG, GIF o WebP, màxim 5 MB;
+  `imageValidation.js`). Els errors 422 de l'API es mostren al formulari sense perdre el que s'ha escrit.
+- Només es pot editar el perfil propi: com a FE-19, es considera propi quan l'API envia l'`email`.
+  Si no, la pàgina ho indica i no mostra el formulari (no s'envia cap petició d'edició).
+- Si es canvia d'usuari amb el selector, la pàgina torna a carregar el perfil.
 
 ## Problemes habituals
 

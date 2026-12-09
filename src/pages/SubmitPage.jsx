@@ -1,9 +1,11 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router'
-import '../../styles/Submit.css'
-import { getActiveApiKey, onActiveApiKeyChange, submissions as submissionsApi } from '../../api'
-import ErrorMessage from '../../components/ErrorMessage.jsx'
-import { paths } from '../../routes.js'
+import '../styles/Submit.css'
+import { getActiveApiKey, onActiveApiKeyChange, submissions as submissionsApi } from '../api'
+import ErrorMessage from '../components/ErrorMessage.jsx'
+import { paths } from '../routes.js'
+
+const DUPLICATE_URL_MESSAGE = "Aquesta URL ja s'ha enviat."
 
 /**
  * Submit page (FE-09): creates a submission as the active user.
@@ -22,7 +24,18 @@ export default function SubmitPage() {
 
   const [values, setValues] = useState({ title: '', url: '', text: '' })
   const [error, setError] = useState(null)
+  const [existingId, setExistingId] = useState(null)
   const [sending, setSending] = useState(false)
+
+  // The answer can arrive after the user has left the page: then it must not
+  // take them to /newest.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const change = (event) => {
     const { name, value } = event.target
@@ -35,47 +48,50 @@ export default function SubmitPage() {
 
     const title = values.title.trim()
     if (!title) {
-      setError("Title can't be blank")
+      setError('El títol no pot estar en blanc.')
+      setExistingId(null)
       return
     }
 
     setSending(true)
     setError(null)
+    setExistingId(null)
     try {
       await submissionsApi.create({
         title,
         url: values.url.trim() || null, // blank url -> ask
         text: values.text.trim() || null,
       })
-      navigate(paths.newest)
+      if (mounted.current) navigate(paths.newest)
     } catch (caught) {
-      setError(caught)
+      if (!mounted.current) return
+      const duplicateOf = caught?.existingSubmissionId ?? null
+      setExistingId(duplicateOf)
+      setError(duplicateOf !== null ? DUPLICATE_URL_MESSAGE : caught)
       setSending(false)
     }
   }
 
-  const existingId = error?.existingSubmissionId ?? null
-
   return (
     <section className="submit-page">
-      <h2 className="submit-page__title">Submit</h2>
+      <h1 className="page-title">envia</h1>
 
       {!apiKey && (
-        <p className="submit-page__notice" role="status">
-          Choose a user in the top bar to submit.
+        <p className="muted" role="status">
+          Tria un usuari a la barra de dalt per poder enviar.
         </p>
       )}
 
       <form className="submit-form" onSubmit={submit} noValidate>
-        {error && <ErrorMessage error={error} />}
+        <ErrorMessage error={error} />
         {existingId !== null && (
           <p className="submit-form__existing">
-            <Link to={paths.submission(existingId)}>See the existing submission</Link>
+            <Link to={paths.submission(existingId)}>Mira la submission que ja la té</Link>
           </p>
         )}
 
         <label className="submit-form__field">
-          <span>title</span>
+          <span>títol</span>
           <input name="title" type="text" value={values.title} onChange={change} autoFocus />
         </label>
 
@@ -84,7 +100,7 @@ export default function SubmitPage() {
           <input name="url" type="url" value={values.url} onChange={change} inputMode="url" />
         </label>
 
-        <p className="submit-form__or">or</p>
+        <p className="submit-form__or">o</p>
 
         <label className="submit-form__field">
           <span>text</span>
@@ -92,11 +108,11 @@ export default function SubmitPage() {
         </label>
 
         <p className="submit-form__hint">
-          Leave <em>url</em> blank to submit a question (ask); the <em>text</em> field is optional.
+          Deixa la <em>url</em> en blanc per enviar una pregunta (ask); el <em>text</em> és opcional.
         </p>
 
         <button type="submit" disabled={sending}>
-          {sending ? 'submitting…' : 'submit'}
+          {sending ? 'enviant…' : 'envia'}
         </button>
       </form>
     </section>
