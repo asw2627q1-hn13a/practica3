@@ -1,14 +1,6 @@
-/* Profile of a user (FE-19). HN look: small text, grey labels.
-   Phones (<= 750px): smaller banner and avatar. */
-
-.profile-page {
-  padding: 0 0 20px;
-}
-
-.profile-page__status {
-  padding: 10px 8px;
-  color: var(--hn-muted);
-}
+/* Profile of a user (FE-19). HN look: small text, grey labels. The side
+   margin comes from .hn-main. Phones (<= 750px): smaller banner and avatar.
+   The submissions of the activity use Submissions.css (FE-06). */
 
 /* ---- Banner + avatar on top of it ---- */
 
@@ -37,18 +29,13 @@
   background: var(--hn-border);
 }
 
-.profile-page__name {
-  margin: 0 8px 8px;
-  font-size: 1.1rem;
-}
-
-/* ---- user / created / karma / about ---- */
+/* ---- usuari / creat / karma / sobre mi ---- */
 
 .profile-page__fields {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 4px 10px;
-  margin: 0 8px 10px;
+  margin: 0 0 10px;
 }
 
 .profile-page__fields dt {
@@ -65,24 +52,21 @@
 }
 
 .profile-page__own-links {
-  margin: 0 8px 10px;
+  margin: 0 0 10px;
 }
 
-.profile-page a,
-.user-activity a {
+.profile-page a {
   color: var(--hn-text);
   text-decoration: none;
 }
 
-.profile-page a:hover,
-.user-activity a:hover {
+.profile-page a:hover {
   text-decoration: underline;
 }
 
-/* ---- Activity ---- */
+/* ---- Activity tabs ---- */
 
 .user-activity {
-  margin: 0 8px;
   padding-top: 8px;
   border-top: 1px solid var(--hn-border);
 }
@@ -92,38 +76,37 @@
   color: var(--hn-muted);
 }
 
-.user-activity__tabs a {
+.profile-page .user-activity__tabs a {
   color: var(--hn-muted);
   white-space: nowrap; /* a tab name is never split in two lines */
 }
 
-.user-activity__tabs a.is-active {
+.profile-page .user-activity__tabs a.is-active {
   color: var(--hn-orange);
   font-weight: bold;
 }
 
-.user-activity__status {
-  color: var(--hn-muted);
-}
+/* ---- Comments of the activity ---- */
 
-.user-activity__list {
-  display: grid;
-  gap: 8px;
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   margin: 0;
-  padding-left: 2em;
+  padding: 0;
+  list-style: none;
 }
 
-.activity-item__domain,
-.activity-item__meta {
-  color: var(--hn-muted);
-  font-size: 0.85em;
+.comment-item__meta {
+  margin: 0;
+  font-size: 0.8rem;
 }
 
-.activity-item__meta a {
-  color: var(--hn-muted);
+.profile-page .comment-item__meta a {
+  color: inherit;
 }
 
-.activity-item__body {
+.comment-item__body {
   margin-top: 2px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -142,9 +125,5 @@
 
   .profile-page__images {
     margin-bottom: 30px;
-  }
-
-  .user-activity__list {
-    padding-left: 1.5em;
   }
 }

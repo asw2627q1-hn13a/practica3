@@ -263,6 +263,8 @@ tests/
 │   ├── activeUser.test.js        # api-key de l'usuari actiu
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
 ├── routes.test.js                # rutes de src/routes.js
+├── features/
+│   └── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
 └── components/
     ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
     └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
@@ -314,19 +316,30 @@ src/
 │   ├── Layout.jsx            # marc comú: barra superior + pàgina actual (FE-04)
 │   ├── Header.jsx            # barra taronja: logo, enllaços, cercador, zona d'usuari
 │   ├── SearchBox.jsx         # cercador de la barra (obre /search?q=...)
+│   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
+│   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
+│   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
+├── features/             # pàgines agrupades per funcionalitat
+│   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
+│       ├── EditProfilePage.jsx   # /users/:id/edit
+│       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
+│   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
+    ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
+    ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
 ├── api/
-└── components/
+├── components/
+└── pages/
 ```
 
 Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
@@ -375,18 +388,34 @@ import { paths } from '../routes.js'
   servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
   `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
 
+## Editar el perfil (FE-21)
+
+`/users/:id/edit` (`src/features/profile/EditProfilePage.jsx`) permet a l'usuari actiu editar el seu
+perfil: `about` i `email` (`PUT /users/{id}`), un avatar i/o un banner nous (`PUT /users/{id}/images`,
+multipart) i restablir cada imatge a la per defecte (`DELETE /users/{id}/images/{kind}`, amb
+confirmació). El botó `desa` envia about i email i, si s'ha triat algun fitxer, les imatges.
+
+- Les imatges es validen al client abans d'enviar-les (PNG, JPEG, GIF o WebP, màxim 5 MB;
+  `imageValidation.js`). Els errors 422 de l'API es mostren al formulari sense perdre el que s'ha escrit.
+- Només es pot editar el perfil propi: com a FE-19, es considera propi quan l'API envia l'`email`.
+  Si no, la pàgina ho indica i no mostra el formulari (no s'envia cap petició d'edició).
+- Si es canvia d'usuari amb el selector, la pàgina torna a carregar el perfil.
+
 ## Perfil d'usuari (FE-19)
 
-`/users/:id` (`src/features/profile/`) mostra el perfil com la web de Rails: banner, avatar, `user`,
-`created`, `karma` i `about`. A sota hi ha l'activitat de l'usuari en quatre pestanyes:
-`submissions`, `comments`, `favorite submissions` i `favorite comments`. La pestanya oberta va a la
-URL (`/users/2?activity=comments`), així es pot enllaçar i el botó enrere funciona.
+`/users/:id` (`src/pages/ProfilePage.jsx`) mostra el perfil com la web de Rails: banner, avatar,
+`usuari`, `creat`, `karma` i `sobre mi`. A sota hi ha l'activitat de l'usuari
+(`src/components/UserActivity.jsx`) en quatre pestanyes: submissions, comentaris, submissions
+preferides i comentaris preferits. La pestanya oberta va a la URL (`/users/2?activity=comments`),
+així es pot enllaçar i el botó enrere funciona. Les submissions es mostren amb `SubmissionList`
+(FE-06) i els comentaris amb `CommentItem`.
 
 L'API només envia l'`email` a l'usuari mateix: si hi és, és el perfil de l'usuari actiu i la pàgina
-mostra també l'email i els enllaços `edit profile` (FE-21), `hidden` i `upvoted` (FE-20).
+mostra també el correu i els enllaços `edita el perfil` (FE-21), `amagades` i `votades` (FE-20). Si es
+tria un altre usuari al selector, el perfil es torna a carregar.
 
-Per carregar dades amb estat de càrrega, error i reintent, `useApiData` (al mateix directori) cancel·la
-la petició anterior quan canvia l'usuari o la pestanya.
+Per carregar dades amb estat de càrrega, error i reintent hi ha `useApiData`
+(`src/utils/useApiData.js`), que cancel·la la petició anterior quan canvien les dependències.
 
 ## Problemes habituals
 

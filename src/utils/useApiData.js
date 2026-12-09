@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
  * away) the previous request is cancelled, so an old answer never replaces a
  * newer one.
  */
-export default function useApiData(load, deps) {
+export function useApiData(load, deps) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const [attempt, setAttempt] = useState(0)
   const [lastKey, setLastKey] = useState(null)

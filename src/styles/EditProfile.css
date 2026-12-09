@@ -1,0 +1,107 @@
+/* Edit profile page (FE-21). Same look as the profile page (FE-19). */
+.edit-profile {
+  text-align: left;
+  max-width: 600px;
+}
+
+.edit-profile__status {
+  color: var(--hn-muted);
+}
+
+.edit-profile__title {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+
+/* Banner with the avatar overlapping its bottom edge. */
+.edit-profile__images {
+  position: relative;
+  margin-bottom: 3rem;
+}
+
+.edit-profile__banner {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.edit-profile__avatar {
+  position: absolute;
+  left: 0.5rem;
+  bottom: -2.5rem;
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border: 2px solid #fff;
+}
+
+.edit-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.edit-profile__field {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.edit-profile__field textarea,
+.edit-profile__field input[type='email'] {
+  width: 100%;
+  font: inherit;
+}
+
+.edit-profile__actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* File input + reset button (+ the client-side error) of each image. */
+.edit-profile__image-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.edit-profile__field-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #7a1f1b;
+}
+
+.edit-profile__notice {
+  margin: 0;
+  color: #2e7d32;
+}
+
+.edit-profile__denied {
+  margin: 0 0 0.5rem;
+}
+
+/* Phones: stack the labels above their inputs. */
+@media (max-width: 750px) {
+  .edit-profile__field {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-profile__banner {
+    height: 90px;
+  }
+
+  /* Bigger touch targets. */
+  .edit-profile__form button {
+    padding: 6px 10px;
+  }
+
+  .edit-profile__avatar {
+    width: 60px;
+    height: 60px;
+    bottom: -1.9rem;
+  }
+}

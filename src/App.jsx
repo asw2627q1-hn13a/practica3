@@ -1,9 +1,14 @@
 import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
+import SubmissionsPage from './pages/SubmissionsPage.jsx'
+import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
-import ProfilePage from './features/profile/ProfilePage.jsx'
+import EditProfilePage from './features/profile/EditProfilePage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -14,16 +19,20 @@ import ProfilePage from './features/profile/ProfilePage.jsx'
 export default function App() {
   return (
     <ErrorBoundary>
+      <header className="app-header">
+        <UserSelector />
+      </header>
+
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<PlaceholderPage title="news" story="FE-06" />} />
-          <Route path="news" element={<PlaceholderPage title="news" story="FE-06" />} />
-          <Route path="newest" element={<PlaceholderPage title="new" story="FE-06" />} />
-          <Route path="ask" element={<PlaceholderPage title="ask" story="FE-06" />} />
-          <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
+          <Route index element={<SubmissionsPage list="news" />} />
+          <Route path="news" element={<SubmissionsPage list="news" />} />
+          <Route path="newest" element={<SubmissionsPage list="newest" />} />
+          <Route path="ask" element={<SubmissionsPage list="ask" />} />
+          <Route path="search" element={<SearchPage />} />
 
           <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
-          <Route path="submissions/:id" element={<PlaceholderPage title="submission" story="FE-08" />} />
+          <Route path="submissions/:id" element={<SubmissionDetailPage />} />
           <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
 
           <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
@@ -36,7 +45,7 @@ export default function App() {
           <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
 
           <Route path="users/:id" element={<ProfilePage />} />
-          <Route path="users/:id/edit" element={<PlaceholderPage title="edit profile" story="FE-21" />} />
+          <Route path="users/:id/edit" element={<EditProfilePage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

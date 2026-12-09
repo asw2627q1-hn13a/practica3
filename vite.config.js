@@ -10,7 +10,7 @@ export default defineConfig({
   },
   // Vitest configuration (npm test). See "Tests" in the README.
   test: {
-    environment: 'jsdom', // browser-like globals: localStorage, FormData, document...
+    environment: 'happy-dom', // browser-like globals: localStorage, FormData, document...
     globals: true, // lets React Testing Library clean up the DOM after each test
     include: ['tests/**/*.test.{js,jsx}'],
     unstubGlobals: true, // undo vi.stubGlobal (the fetch mocks) after each test
