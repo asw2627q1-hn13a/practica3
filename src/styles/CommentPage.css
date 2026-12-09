@@ -1,3 +1,6 @@
+/* Page-specific styles only. The comment tree (.comment, .comment-list,
+   .comment__*) is styled by the shared CommentNode component (FE-08), so it is
+   not redefined here to avoid duplicated / clashing global rules. */
 .comment-page {
   text-align: left;
 }
@@ -9,37 +12,4 @@
 
 .comment-page__state {
   text-align: center;
-}
-
-.comment-list,
-.comment__replies {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.comment {
-  padding: 0.5rem 0;
-}
-
-.comment__replies {
-  margin-top: 0.5rem;
-  padding-left: 1rem;
-  border-left: 2px solid #eee;
-}
-
-.comment__meta {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--hn-muted, #828282);
-}
-
-.comment__author {
-  font-weight: 600;
-}
-
-.comment__body {
-  margin-top: 0.2rem;
-  white-space: pre-wrap;
-  line-height: 1.4;
 }

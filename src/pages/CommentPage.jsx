@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import '../styles/CommentPage.css'
 import { comments as commentsApi } from '../api'
+import CommentNode from '../components/CommentNode.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
-import CommentNode from '../features/comments/CommentNode.jsx'
 import { paths } from '../routes.js'
 
 /**
@@ -17,9 +17,10 @@ import { paths } from '../routes.js'
  */
 export default function CommentPage() {
   const { id } = useParams()
-  const [comment, setComment] = useState(null)
-  const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'error'
-  const [error, setError] = useState(null)
+  // Result of the last finished request, tagged with the id it belongs to. While
+  // it does not match the current id (the route just changed) we are loading, so
+  // the previous comment is never shown. No synchronous set-state in the effect.
+  const [result, setResult] = useState(null) // { id, comment } | { id, error }
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -28,15 +29,12 @@ export default function CommentPage() {
 
     commentsApi
       .getById(id, { signal: controller.signal })
-      .then((data) => {
-        if (!active) return
-        setComment(data)
-        setStatus('ready')
+      .then((comment) => {
+        if (active) setResult({ id, comment })
       })
-      .catch((err) => {
-        if (!active || err?.name === 'AbortError') return
-        setError(err)
-        setStatus('error')
+      .catch((error) => {
+        if (!active || error?.name === 'AbortError') return
+        setResult({ id, error })
       })
 
     return () => {
@@ -46,21 +44,23 @@ export default function CommentPage() {
   }, [id, reloadKey])
 
   function retry() {
-    setStatus('loading')
-    setError(null)
+    setResult(null)
     setReloadKey((key) => key + 1)
   }
 
+  const current = result?.id === id ? result : null
+
   let body
-  if (status === 'loading') {
+  if (!current) {
     body = (
       <p className="comment-page__state muted" role="status">
         Carregant…
       </p>
     )
-  } else if (status === 'error') {
-    body = <ErrorMessage error={error} onRetry={retry} />
+  } else if (current.error) {
+    body = <ErrorMessage error={current.error} onRetry={retry} />
   } else {
+    const { comment } = current
     body = (
       <>
         {comment.submission && (

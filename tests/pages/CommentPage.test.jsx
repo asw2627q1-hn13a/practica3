@@ -26,6 +26,7 @@ function renderComment(url) {
       <Routes>
         <Route path="/comments/:id" element={<CommentPage />} />
         <Route path="/submissions/:id" element={<p>submission page</p>} />
+        <Route path="/users/:id" element={<p>profile page</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -42,7 +43,7 @@ describe('CommentPage (FE-13)', () => {
     renderComment('/comments/21')
 
     expect(await screen.findByText('parent comment')).toBeTruthy()
-    expect(screen.getByText('alice')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'alice' }).getAttribute('href')).toBe('/users/2')
     const backLink = screen.getByRole('link', { name: 'The submission' })
     expect(backLink.getAttribute('href')).toBe('/submissions/7')
 
