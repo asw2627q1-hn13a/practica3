@@ -7,6 +7,7 @@ import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -27,7 +28,7 @@ export default function App() {
           <Route path="news" element={<SubmissionsPage list="news" />} />
           <Route path="newest" element={<SubmissionsPage list="newest" />} />
           <Route path="ask" element={<SubmissionsPage list="ask" />} />
-          <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
+          <Route path="search" element={<SearchPage />} />
 
           <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
           <Route path="submissions/:id" element={<SubmissionDetailPage />} />
