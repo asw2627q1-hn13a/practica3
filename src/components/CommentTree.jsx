@@ -8,7 +8,7 @@ import CommentNode from './CommentNode.jsx'
  */
 export default function CommentTree({ comments }) {
   if (!comments || comments.length === 0) {
-    return <p className="comments__empty">Encara no hi ha comentaris.</p>
+    return <p className="comments__empty muted">Encara no hi ha comentaris.</p>
   }
 
   return (

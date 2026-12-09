@@ -1,11 +1,13 @@
-import { relativeTime } from '../../utils/relativeTime.js'
+import { Link } from 'react-router'
+import { paths } from '../routes.js'
+import { relativeTime } from '../utils/relativeTime.js'
 
 const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
 
 /**
  * Header of the submission detail page (FE-08): title, metadata and, for ask/text
  * submissions, the body text. A `url` submission's title links out; otherwise it
- * is plain text (we are already on its page).
+ * is plain text (we are already on its page). The author links to its profile.
  *
  * @param {{submission: object}} props
  */
@@ -25,8 +27,16 @@ export default function SubmissionHeader({ submission }) {
         )}
         {domain && <span className="submission-detail__domain"> ({domain})</span>}
       </h1>
-      <p className="submission-detail__meta">
-        {plural(points, 'punt', 'punts')} per {user?.username}{' '}
+      <p className="submission-detail__meta muted">
+        {plural(points, 'punt', 'punts')}
+        {user && (
+          <>
+            {' per '}
+            <Link className="submission-detail__author" to={paths.user(user.id)}>
+              {user.username}
+            </Link>
+          </>
+        )}{' '}
         <time dateTime={created_at}>{relativeTime(created_at)}</time>
         {' · '}
         {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
