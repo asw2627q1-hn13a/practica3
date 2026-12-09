@@ -146,6 +146,10 @@ existeixin a la base de dades del backend que facis servir:
   entra a https://practica1-65h7.onrender.com/, fes **login** amb GitHub, clica el teu nom
   d'usuari i copia el camp **your api-key**.
 
+Cada usuari de `src/config/users.js` també té el seu `userId`: l'**id numèric** que aquest usuari té a la
+mateixa base de dades del backend (ho necessiten `/hidden` i `/upvoted`, perquè les rutes de l'API són
+`/users/{id}/...` i no admeten l'api-key). Ha de ser coherent amb la seva api-key.
+
 > Les api-keys donen accés a l'API en nom de l'usuari. Les que hi ha al codi són només de
 > proves: no hi posis la teva api-key personal ni les facis servir per a res més.
 
@@ -264,7 +268,8 @@ tests/
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
 ├── routes.test.js                # rutes de src/routes.js
 ├── features/
-│   └── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   ├── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   └── privateLists/privateLists.test.jsx  # hidden i upvoted (FE-20)
 └── components/
     ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
     └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
@@ -319,6 +324,12 @@ src/
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
 ├── features/             # pàgines agrupades per funcionalitat
+│   ├── privateLists/         # llistats privats hidden i upvoted (FE-20)
+│   │   ├── HiddenPage.jsx        # /hidden
+│   │   ├── UpvotedPage.jsx       # /upvoted
+│   │   ├── usePrivateList.js     # càrrega del llistat de l'usuari actiu
+│   │   ├── ListState.jsx         # càrrega, error i buit
+│   │   └── CommentRow.jsx        # fila d'un comment votat
 │   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
 │       ├── EditProfilePage.jsx   # /users/:id/edit
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
@@ -329,6 +340,7 @@ src/
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
+    ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
@@ -394,6 +406,19 @@ confirmació). El botó `desa` envia about i email i, si s'ha triat algun fitxer
 - Només es pot editar el perfil propi: com a FE-19, es considera propi quan l'API envia l'`email`.
   Si no, la pàgina ho indica i no mostra el formulari (no s'envia cap petició d'edició).
 - Si es canvia d'usuari amb el selector, la pàgina torna a carregar el perfil.
+
+## Contingut hidden i upvoted (FE-20)
+
+`/hidden` (`src/features/privateLists/HiddenPage.jsx`) mostra les submissions que l'usuari actiu ha
+amagat (`GET /users/{id}/hidden`). `/upvoted` (`UpvotedPage.jsx`) mostra les submissions i els comments
+que ha votat (`GET /users/{id}/upvoted/submissions` i `/upvoted/comments`), en dues seccions que
+carreguen i reintenten per separat.
+
+- Són llistats **privats**: l'API respon 403 si l'`{id}` no és el de l'usuari de l'api-key, i el
+  client mostra aquest error. L'`{id}` és el `userId` de l'usuari triat a `src/config/users.js`.
+- Si es canvia d'usuari amb el selector, els llistats es tornen a carregar.
+- Només es poden llistar: tornar a mostrar una submission amagada és de FE-18. Els enllaços cap a
+  aquestes pàgines surten del perfil (FE-19).
 
 ## Problemes habituals
 
