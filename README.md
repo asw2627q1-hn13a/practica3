@@ -388,6 +388,16 @@ import { paths } from '../routes.js'
   servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
   `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
 
+## Comentaris i respostes (FE-11)
+
+A la pàgina d'una submission (`/submissions/:id`) hi ha un formulari per **afegir un comentari** i,
+a cada comentari de l'arbre, un botó **respon** que obre un formulari de resposta a sota (també a
+les respostes, a qualsevol profunditat). Tots dos fan servir `CommentForm`
+(`src/components/CommentForm.jsx`), que no envia textos en blanc, desactiva el botó mentre envia i,
+si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina torna a carregar la
+submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
+servirà per editar un comentari (FE-12).
+
 ## Editar el perfil (FE-21)
 
 `/users/:id/edit` (`src/features/profile/EditProfilePage.jsx`) permet a l'usuari actiu editar el seu

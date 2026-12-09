@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import '../styles/SubmissionDetail.css'
-import { submissions as submissionsApi } from '../api'
+import { comments as commentsApi, submissions as submissionsApi } from '../api'
+import CommentForm from '../components/CommentForm.jsx'
 import CommentTree from '../components/CommentTree.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import SubmissionHeader from '../components/SubmissionHeader.jsx'
@@ -16,6 +17,11 @@ import SubmissionHeader from '../components/SubmissionHeader.jsx'
  * The loading state is derived from the id (the result is tagged with the id it
  * belongs to), so the effect only sets state inside its async callbacks — there
  * is no synchronous set-state in the effect body when the route changes.
+ *
+ * FE-11: a form under the submission adds a comment, and every comment of the
+ * tree can be replied to. After either, the submission is loaded again so the
+ * tree and the comments count are the ones of the API; the old tree stays on
+ * screen until the new one arrives.
  */
 export default function SubmissionDetailPage() {
   const { id } = useParams()
@@ -48,6 +54,19 @@ export default function SubmissionDetailPage() {
     setReloadKey((key) => key + 1)
   }
 
+  // Reload without going back to "Carregant…": the current tree stays visible.
+  const reload = () => setReloadKey((key) => key + 1)
+
+  async function addComment(body) {
+    await commentsApi.addToSubmission(id, body)
+    reload()
+  }
+
+  async function addReply(commentId, body) {
+    await commentsApi.reply(commentId, body)
+    reload()
+  }
+
   const current = result?.id === id ? result : null
 
   if (!current) {
@@ -66,8 +85,9 @@ export default function SubmissionDetailPage() {
   return (
     <article className="submission-detail">
       <SubmissionHeader submission={submission} />
+      <CommentForm label="Comentari nou" submitLabel="afegeix un comentari" onSubmit={addComment} />
       <section className="submission-detail__comments" aria-label="Comentaris">
-        <CommentTree comments={submission.comments} />
+        <CommentTree comments={submission.comments} onReply={addReply} />
       </section>
     </article>
   )
