@@ -15,7 +15,7 @@ export default function Layout({ userArea = null }) {
   return (
     <div className="hn-page">
       <a className="skip-link" href="#main">
-        Skip to content
+        Salta al contingut
       </a>
       <Header userArea={userArea} />
       <main id="main" className="hn-main">

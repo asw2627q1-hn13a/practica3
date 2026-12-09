@@ -75,6 +75,6 @@ describe('SubmissionsPage', () => {
     renderPage()
 
     expect(await screen.findByRole('alert')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Torna-ho a provar' })).toBeTruthy()
   })
 })

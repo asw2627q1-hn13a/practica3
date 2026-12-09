@@ -75,7 +75,7 @@ export async function request(method, path, { query, body, formData, signal } = 
     return await response.json()
   } catch {
     // 2xx with a body that is not JSON: most probably not our back-end answering.
-    throw new ApiError({ status: response.status, code: 'unknown_error', message: 'The server sent an unexpected response.' })
+    throw new ApiError({ status: response.status, code: 'unknown_error', message: 'El servidor ha enviat una resposta inesperada.' })
   }
 }
 

@@ -65,9 +65,9 @@ describe('EditProfilePage (FE-21)', () => {
     const fetchMock = mockFetch(jsonResponse(200, ownAlice))
     renderEdit()
 
-    expect(await screen.findByLabelText('about:')).toBeTruthy()
-    expect(screen.getByLabelText('about:').value).toBe('I like Rails')
-    expect(screen.getByLabelText('email:').value).toBe('alice@example.com')
+    expect(await screen.findByLabelText('sobre mi:')).toBeTruthy()
+    expect(screen.getByLabelText('sobre mi:').value).toBe('I like Rails')
+    expect(screen.getByLabelText('correu:').value).toBe('alice@example.com')
     expect(screen.getByRole('img', { name: 'avatar de alice' }).getAttribute('src')).toBe(alice.avatar_url)
     expect(screen.getByRole('img', { name: 'banner de alice' }).getAttribute('src')).toBe(alice.banner_url)
     expect(screen.getByRole('link', { name: 'cancel·la' }).getAttribute('href')).toBe('/users/2')
@@ -79,8 +79,8 @@ describe('EditProfilePage (FE-21)', () => {
     const fetchMock = mockFetch(jsonResponse(200, ownAlice), jsonResponse(200, saved))
     renderEdit()
 
-    fireEvent.change(await screen.findByLabelText('about:'), { target: { value: 'Now I like React' } })
-    fireEvent.change(screen.getByLabelText('email:'), { target: { value: 'new@example.com' } })
+    fireEvent.change(await screen.findByLabelText('sobre mi:'), { target: { value: 'Now I like React' } })
+    fireEvent.change(screen.getByLabelText('correu:'), { target: { value: 'new@example.com' } })
     submitForm()
 
     expect(await screen.findByText('Perfil actualitzat.')).toBeTruthy()
@@ -98,12 +98,12 @@ describe('EditProfilePage (FE-21)', () => {
     )
     renderEdit()
 
-    fireEvent.change(await screen.findByLabelText('email:'), { target: { value: 'not-an-email' } })
+    fireEvent.change(await screen.findByLabelText('correu:'), { target: { value: 'not-an-email' } })
     submitForm()
 
     expect((await screen.findByRole('alert')).textContent).toContain('Validation failed')
     expect(screen.getByText('email is invalid')).toBeTruthy()
-    expect(screen.getByLabelText('email:').value).toBe('not-an-email')
+    expect(screen.getByLabelText('correu:').value).toBe('not-an-email')
     expect(screen.queryByText('Perfil actualitzat.')).toBeNull()
   })
 
@@ -220,7 +220,7 @@ describe('EditProfilePage (FE-21)', () => {
 
     expect(await screen.findByText('Només pots editar el teu propi perfil.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'desa' })).toBeNull()
-    expect(screen.queryByLabelText('about:')).toBeNull()
+    expect(screen.queryByLabelText('sobre mi:')).toBeNull()
     expect(screen.getByRole('link', { name: 'Torna al perfil' }).getAttribute('href')).toBe('/users/2')
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(callOf(fetchMock, 0)[1].method).toBe('GET')
@@ -229,7 +229,7 @@ describe('EditProfilePage (FE-21)', () => {
   it('loads the profile again when the active user changes', async () => {
     const fetchMock = mockFetch(jsonResponse(200, ownAlice), jsonResponse(200, alice))
     renderEdit()
-    await screen.findByLabelText('about:')
+    await screen.findByLabelText('sobre mi:')
 
     act(() => setActiveApiKey('key-bob'))
 
@@ -249,9 +249,9 @@ describe('EditProfilePage (FE-21)', () => {
     renderEdit()
 
     expect((await screen.findByRole('alert')).textContent).toContain('Boom')
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Torna-ho a provar' }))
 
-    expect(await screen.findByLabelText('about:')).toBeTruthy()
+    expect(await screen.findByLabelText('sobre mi:')).toBeTruthy()
   })
 
   it('is the page of /users/:id/edit in the app', async () => {
@@ -262,6 +262,6 @@ describe('EditProfilePage (FE-21)', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByLabelText('about:')).toBeTruthy()
+    expect(await screen.findByLabelText('sobre mi:')).toBeTruthy()
   })
 })

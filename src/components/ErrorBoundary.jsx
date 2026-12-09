@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
     if (this.state.error) {
       return (
         <ErrorMessage
-          error={this.state.error.message || 'Something went wrong.'}
+          error={this.state.error.message || 'Alguna cosa ha fallat.'}
           onRetry={() => window.location.reload()}
         />
       )

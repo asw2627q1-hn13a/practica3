@@ -34,9 +34,9 @@ export const paths = {
 
 /** Links of the top bar, in order (same as the Rails web app). */
 export const navLinks = [
-  { to: paths.newest, label: 'new' },
-  { to: paths.threads, label: 'threads' },
-  { to: paths.comments, label: 'comments' },
-  { to: paths.ask, label: 'ask' },
-  { to: paths.submit, label: 'submit' },
+  { to: paths.newest, label: 'nous' },
+  { to: paths.threads, label: 'fils' },
+  { to: paths.comments, label: 'comentaris' },
+  { to: paths.ask, label: 'pregunta' },
+  { to: paths.submit, label: 'envia' },
 ]

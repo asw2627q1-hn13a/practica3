@@ -74,7 +74,7 @@ describe('SearchPage (FE-07)', () => {
 
     renderSearch('/search?q=rails')
 
-    const retry = await screen.findByRole('button', { name: 'Try again' })
+    const retry = await screen.findByRole('button', { name: 'Torna-ho a provar' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     fireEvent.click(retry)
