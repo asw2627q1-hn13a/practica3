@@ -75,6 +75,27 @@ describe('ThreadsPage (FE-15)', () => {
     ).toBe('/comments/20')
   })
 
+  it('asks to choose a user without making an API request when the active user is unknown', () => {
+    setActiveApiKey('not-a-hardcoded-key')
+    const fetchMock = mockFetch(jsonResponse(200, []))
+
+    renderPage()
+
+    expect(screen.getByText('Tria un usuari per veure aquest llistat.')).toBeTruthy()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('does not show reply, edit or delete buttons', async () => {
+    mockFetch(jsonResponse(200, [thread]))
+
+    renderPage()
+
+    await screen.findByText('Comentari de l’usuari')
+    expect(screen.queryByRole('button', { name: 'respon' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'edita' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'esborra' })).toBeNull()
+  })
+
   it('shows a loading state while the thread list is loading', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
 
@@ -88,7 +109,7 @@ describe('ThreadsPage (FE-15)', () => {
 
     renderPage()
 
-    expect(await screen.findByText('No tens cap fil amb respostes.')).toBeTruthy()
+    expect(await screen.findByText('Encara no has fet cap comentari.')).toBeTruthy()
   })
 
   it('shows API errors and can retry', async () => {

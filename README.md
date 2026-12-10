@@ -487,6 +487,7 @@ la resta d'usuaris només hi veuen "respon".
 
 `/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
 Mostra cada comentari amb les respostes rebudes, i enllaça a la submission o al comentari pare.
+
 ## Comentaris recents (FE-14)
 
 `/comments` (`src/pages/CommentsPage.jsx`) mostra els comentaris recents en l'ordre de l'API

@@ -8,8 +8,8 @@ import { usePrivateList } from '../features/privateLists/usePrivateList.js'
 import ListState from '../features/privateLists/ListState.jsx'
 
 /**
- * The active user's comment threads (FE-15): each comment and the replies it
- * received, with links back to the submission and, for replies, their parent.
+ * The active user's comment threads (FE-15), with replies and context links to
+ * the submission and, when the root comment is a reply, its parent.
  */
 export default function ThreadsPage() {
   const list = usePrivateList(users.listThreads)
@@ -17,7 +17,7 @@ export default function ThreadsPage() {
   return (
     <section className="threads-page">
       <h1 className="page-title">fils</h1>
-      <ListState list={list} emptyText="No tens cap fil amb respostes.">
+      <ListState list={list} emptyText="Encara no has fet cap comentari.">
         {(threads) => (
           <ol className="thread-list">
             {threads.map((thread) => {
