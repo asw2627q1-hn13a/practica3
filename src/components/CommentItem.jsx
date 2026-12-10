@@ -4,15 +4,17 @@ import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
 /**
- * One comment of a flat listing (FE-19: the comments of a profile): author,
- * when (links to the comment's page, FE-13), the submission it belongs to and
- * its text. Unlike CommentNode (FE-08) it has no replies, but it says where the
- * comment is, because it is shown out of its submission.
+ * One comment of a flat listing (FE-14 recent comments or FE-19 profile activity):
+ * author, when (links to the comment's page, FE-13), its parent and its text.
+ * Unlike CommentNode (FE-08) it has no replies, but it links back to the context
+ * the comment belongs to.
  *
  * @param {{comment: object}} props
  */
 export default function CommentItem({ comment }) {
-  const { id, body, user, submission, created_at } = comment
+  const { id, body, user, submission, parent_id, created_at } = comment
+  const submissionHref = submission?.id != null ? paths.submission(submission.id) : null
+  const parentHref = parent_id ? paths.comment(parent_id) : submissionHref
 
   return (
     <li className="comment-item">
@@ -21,10 +23,16 @@ export default function CommentItem({ comment }) {
         <Link to={paths.comment(id)}>
           <time dateTime={created_at}>{relativeTime(created_at)}</time>
         </Link>
-        {submission && (
+        {submissionHref && (
           <>
             {' · a: '}
-            <Link to={paths.submission(submission.id)}>{submission.title}</Link>
+            <Link to={submissionHref}>{submission.title}</Link>
+          </>
+        )}
+        {parentHref && (
+          <>
+            {' · '}
+            <Link to={parentHref}>pare</Link>
           </>
         )}
       </p>
