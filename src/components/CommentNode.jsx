@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useVote } from '../features/votes/useVote.js'
 import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
+import { plural } from '../utils/plural.js'
 import { relativeTime } from '../utils/relativeTime.js'
 import CommentForm from './CommentForm.jsx'
 
@@ -39,7 +40,7 @@ export default function CommentNode({ comment, onReply }) {
         )}{' '}
         {typeof vote.points === 'number' && (
           <>
-            <span className="comment__points">{vote.points === 1 ? '1 punt' : `${vote.points} punts`}</span>{' '}
+            <span className="comment__points">{plural(vote.points, 'punt', 'punts')}</span>{' '}
           </>
         )}
         <Link className="comment__time" to={paths.comment(id)}>

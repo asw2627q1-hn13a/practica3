@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useVote } from '../features/votes/useVote.js'
 import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
+import { plural } from '../utils/plural.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
 /**
@@ -21,7 +22,7 @@ export default function CommentItem({ comment }) {
       <p className="comment-item__meta muted">
         <VoteButton vote={vote} />
         {user && <Link to={paths.user(user.id)}>{user.username}</Link>}{' '}
-        {typeof vote.points === 'number' && `${vote.points === 1 ? '1 punt' : `${vote.points} punts`} `}
+        {typeof vote.points === 'number' && `${plural(vote.points, 'punt', 'punts')} `}
         <Link to={paths.comment(id)}>
           <time dateTime={created_at}>{relativeTime(created_at)}</time>
         </Link>
