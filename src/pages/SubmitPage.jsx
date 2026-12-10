@@ -15,7 +15,7 @@ export default function SubmitPage() {
 
   return (
     <section className="submit-page">
-      <h1 className="page-title">envia</h1>
+      <h1 className="page-title">submit</h1>
 
       {!apiKey && (
         <p className="muted" role="status">

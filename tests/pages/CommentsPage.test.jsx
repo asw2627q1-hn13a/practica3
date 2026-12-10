@@ -28,7 +28,7 @@ describe('CommentsPage (FE-14)', () => {
 
     const body = await screen.findByText('Bona versió')
     const item = within(body.closest('li'))
-    expect(screen.getByRole('heading', { name: 'comentaris recents' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'comments' })).toBeTruthy()
     expect(item.getByRole('link', { name: 'alice' }).getAttribute('href')).toBe('/users/2')
     expect(item.getByRole('link', { name: 'Surt Rails 8' }).getAttribute('href')).toBe('/submissions/10')
     expect(item.getByRole('link', { name: 'pare' }).getAttribute('href')).toBe('/submissions/10')
@@ -114,6 +114,6 @@ describe('CommentsPage (FE-14)', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByRole('heading', { name: 'comentaris recents' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'comments' })).toBeTruthy()
   })
 })

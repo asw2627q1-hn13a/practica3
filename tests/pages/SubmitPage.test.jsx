@@ -50,7 +50,7 @@ describe('SubmitPage (FE-09)', () => {
   it('shows the form: títol, url, text and the hint', () => {
     renderSubmit()
 
-    expect(screen.getByRole('heading', { name: 'envia' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'submit' })).toBeTruthy()
     expect(field('títol')).toBeTruthy()
     expect(field('url')).toBeTruthy()
     expect(field('text')).toBeTruthy()
@@ -195,6 +195,6 @@ describe('SubmitPage (FE-09)', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'envia' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'submit' })).toBeTruthy()
   })
 })

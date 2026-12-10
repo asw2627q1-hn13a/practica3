@@ -43,7 +43,7 @@ describe('ThreadsPage (FE-15)', () => {
     renderPage()
 
     const rootBody = await screen.findByText('Comentari de l’usuari')
-    expect(screen.getByRole('heading', { name: 'fils' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'threads' })).toBeTruthy()
     expect(screen.getByText('Resposta rebuda')).toBeTruthy()
 
     const threadItem = rootBody.closest('.thread-list__item')
@@ -153,6 +153,6 @@ describe('ThreadsPage (FE-15)', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByRole('heading', { name: 'fils' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'threads' })).toBeTruthy()
   })
 })
