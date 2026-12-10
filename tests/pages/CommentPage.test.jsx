@@ -173,7 +173,7 @@ describe('CommentPage (FE-13)', () => {
       const newReply = { ...reply, id: 30, body: 'my answer' }
       const fetchMock = mockApi({
         answers: [jsonResponse(200, comment()), jsonResponse(200, comment({ replies: [newReply] }))],
-        extra: (url, init) => (url.endsWith('/comments/21/replies') ? jsonResponse(201, newReply) : null),
+        extra: (url) => (url.endsWith('/comments/21/replies') ? jsonResponse(201, newReply) : null),
       })
       renderComment()
 
@@ -187,6 +187,33 @@ describe('CommentPage (FE-13)', () => {
       expect(JSON.parse(post[1].body)).toEqual({ body: 'my answer' })
       expect(post[1].headers['X-API-KEY']).toBe(FIRST.apiKey)
       expect(screen.queryByRole('status')).toBeNull() // it never went back to "Carregant…"
+    })
+
+    it('keeps the subtree and shows the error when the reload after a reply fails, and retry recovers', async () => {
+      const newReply = { ...reply, id: 30, body: 'my answer' }
+      const fetchMock = mockApi({
+        answers: [
+          jsonResponse(200, comment()),
+          jsonResponse(500, { error: 'internal_server_error', message: 'Reload failed' }),
+          jsonResponse(200, comment({ replies: [newReply] })),
+        ],
+        extra: (url) => (url.endsWith('/comments/21/replies') ? jsonResponse(201, newReply) : null),
+      })
+      renderComment()
+
+      fireEvent.click(await screen.findByRole('button', { name: 'respon' }))
+      const box = screen.getByRole('textbox', { name: 'Resposta a alice' })
+      fireEvent.change(box, { target: { value: 'my answer' } })
+      fireEvent.submit(box.closest('form'))
+
+      expect((await screen.findByRole('alert')).textContent).toContain('Reload failed')
+      expect(screen.getByText('parent comment')).toBeTruthy() // the subtree did not disappear
+
+      fireEvent.click(screen.getByRole('button', { name: 'Torna-ho a provar' }))
+
+      expect(await screen.findByText('my answer', { selector: '.comment__body' })).toBeTruthy()
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(callsMatching(fetchMock, (u) => /\/comments\/21$/.test(u))).toHaveLength(3)
     })
 
     it('can reply to a comment of the subtree', async () => {

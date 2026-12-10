@@ -22,7 +22,9 @@ import { useApiData } from '../utils/useApiData.js'
  * submission page.
  *
  * A 404 says the comment does not exist, without a retry button (retrying a
- * missing comment is pointless); any other error can be retried.
+ * missing comment is pointless); any other error can be retried. If the reload
+ * after a reply or an edit fails, the subtree stays on screen with the error on
+ * top: the change was saved, and "Torna-ho a provar" loads the subtree again.
  */
 export default function CommentPage() {
   const { id } = useParams()
@@ -44,22 +46,20 @@ export default function CommentPage() {
   }
 
   let body
-  if (loading) {
+  if (error?.status === 404) {
+    body = <p className="comment-page__state muted">Aquest comentari no existeix.</p>
+  } else if (error && !comment) {
+    body = <ErrorMessage error={error} onRetry={retry} />
+  } else if (loading) {
     body = (
       <p className="comment-page__state muted" role="status">
         Carregant…
       </p>
     )
-  } else if (error) {
-    body =
-      error.status === 404 ? (
-        <p className="comment-page__state muted">Aquest comentari no existeix.</p>
-      ) : (
-        <ErrorMessage error={error} onRetry={retry} />
-      )
   } else {
     body = (
       <>
+        {error && <ErrorMessage error={error} onRetry={reload} />}
         {(comment.submission || comment.parent_id != null) && (
           <p className="comment-page__context muted">
             {comment.submission && (
