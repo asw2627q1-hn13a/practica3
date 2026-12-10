@@ -14,9 +14,10 @@
   cursor: pointer;
 }
 
-.vote:hover:not(:disabled),
+/* No orange on hover or focus: orange only means "voted", so an unvote is seen at once. */
 .vote:focus-visible {
-  color: var(--hn-orange);
+  outline: 2px solid var(--hn-muted);
+  outline-offset: -2px;
 }
 
 .vote--voted {
