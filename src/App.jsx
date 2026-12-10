@@ -2,11 +2,11 @@ import { Route, Routes } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
+import CommentPage from './pages/CommentPage.jsx'
 import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
 import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
 import HiddenPage from './features/privateLists/HiddenPage.jsx'
@@ -44,9 +44,15 @@ export default function App() {
             <Route path="submissions/:id" element={<SubmissionDetailPage />} />
             <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
+<<<<<<< HEAD
             <Route path="comments" element={<CommentsPage />} />
             <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
             <Route path="threads" element={<ThreadsPage />} />
+=======
+          <Route path="comments" element={<CommentsPage />} />
+          <Route path="comments/:id" element={<CommentPage />} />
+          <Route path="threads" element={<ThreadsPage />} />
+>>>>>>> origin/develop
 
             <Route path="favorites" element={<FavoritesPage />} />
             <Route path="hidden" element={<HiddenPage />} />
