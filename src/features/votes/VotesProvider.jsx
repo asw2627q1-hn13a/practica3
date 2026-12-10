@@ -34,8 +34,10 @@ export function VotesProvider({ children }) {
     const controller = new AbortController()
     const { signal } = controller
 
-    Promise.all([users.listUpvotedSubmissions(userId, { signal }), users.listUpvotedComments(userId, { signal })]).then(
-      ([submissions, comments]) => {
+    // `.catch` (and not the second argument of `.then`) so that it also catches a failure while
+    // reading the answer, e.g. a body that is not a list: that also ends in the 'error' state.
+    Promise.all([users.listUpvotedSubmissions(userId, { signal }), users.listUpvotedComments(userId, { signal })])
+      .then(([submissions, comments]) => {
         if (signal.aborted) return
         setStore({
           userId,
@@ -43,13 +45,12 @@ export function VotesProvider({ children }) {
           submissions: new Set(submissions.map((item) => String(item.id))),
           comments: new Set(comments.map((item) => String(item.id))),
         })
-      },
-      (error) => {
+      })
+      .catch((error) => {
         if (signal.aborted || error?.name === 'AbortError') return
         // Without the list the arrows still work: a repeated vote is answered with a 409 (see useVote).
         setStore({ userId, status: 'error', ...EMPTY })
-      },
-    )
+      })
 
     return () => controller.abort()
   }, [requested, userId])

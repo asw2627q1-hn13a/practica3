@@ -3,8 +3,7 @@ import { useVote } from '../features/votes/useVote.js'
 import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
-
-const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
+import { plural } from '../utils/plural.js'
 
 /**
  * One row of a submissions listing, Hacker News style (FE-06).

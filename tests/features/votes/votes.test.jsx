@@ -152,6 +152,27 @@ describe('Votes on submissions (FE-16)', () => {
     expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
   })
 
+  it('ends in the error state, and keeps working, when the list of votes is not a list', async () => {
+    // Regression: a body that is not an array made `.map` throw inside the first callback of
+    // `.then(ok, error)`, which the second callback does not catch (unhandled error, flaky tests).
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+    fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, submission()),
+      'POST /submissions/1/votes': jsonResponse(200, { points: 6 }),
+    })
+    renderList([submission()])
+
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    process.off('unhandledRejection', unhandled)
+    expect(unhandled).not.toHaveBeenCalled()
+  })
+
   it('answers a repeated vote with a 409 when the list of votes could not be loaded: the arrow shows it is voted', async () => {
     fakeApi({
       'GET /users/1/upvoted/submissions': jsonResponse(500, { message: 'Boom' }),

@@ -2,9 +2,9 @@
 .vote {
   appearance: none;
   display: inline-block;
-  min-width: 1.4rem;
+  min-width: 1.9rem;
   margin: 0;
-  padding: 0.15rem 0.3rem;
+  padding: 0.35rem 0.5rem;
   border: 0;
   background: none;
   color: var(--hn-muted);
@@ -44,4 +44,14 @@
 .submission > .vote {
   align-self: flex-start;
   margin-top: 0.05rem;
+}
+
+/* Touch screens: a bigger target (about 44px) so the arrow is easy to hit. */
+@media (pointer: coarse) {
+  .vote {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.75rem;
+    font-size: 1rem;
+  }
 }

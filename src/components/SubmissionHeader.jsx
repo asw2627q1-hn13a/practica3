@@ -4,8 +4,7 @@ import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 import SubmissionOwnerActions from './SubmissionOwnerActions.jsx'
-
-const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
+import { plural } from '../utils/plural.js'
 
 /**
  * Header of the submission detail page (FE-08): title, metadata and, for ask/text

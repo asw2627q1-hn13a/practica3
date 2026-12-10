@@ -7,8 +7,7 @@ import { useVote } from '../features/votes/useVote.js'
 import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
-
-const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
+import { plural } from '../utils/plural.js'
 
 /** One matching submission in the results list (HN-style: title + subtext). */
 function SearchResult({ submission }) {
