@@ -4,6 +4,8 @@ import { submissions as submissionsApi } from '../api'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import SubmissionList from '../components/SubmissionList.jsx'
 import HideButton from '../components/HideButton.jsx'
+import FavoriteButton from '../components/FavoriteButton.jsx'
+import { useFavorites } from '../features/favorites/useFavorites.js'
 
 /**
  * Submissions listing page (FE-06): one of news / newest / ask.
@@ -20,6 +22,8 @@ export default function SubmissionsPage({ list = 'news' }) {
   // synchronous setState inside the effect when the route changes).
   const [result, setResult] = useState(null) // { list, items } | { list, error }
   const [reloadKey, setReloadKey] = useState(0)
+  // Called before any return below: hooks must not depend on the loading state.
+  const favs = useFavorites('submission')
 
   useEffect(() => {
     let active = true
@@ -74,7 +78,22 @@ export default function SubmissionsPage({ list = 'news' }) {
       ) : (
         <SubmissionList
           submissions={current.items}
-          renderActions={(s) => <HideButton submissionId={s.id} onChange={() => removeItem(s.id)} />}
+          renderActions={(s) => (
+            <>
+              <HideButton submissionId={s.id} onChange={() => removeItem(s.id)} />
+              {favs.status === 'ready' && (
+                <>
+                  {' · '}
+                  <FavoriteButton
+                    kind="submission"
+                    id={s.id}
+                    favorited={favs.isFavorite(s.id)}
+                    onChange={(value) => favs.setFavorite(s.id, value)}
+                  />
+                </>
+              )}
+            </>
+          )}
         />
       )}
     </section>
