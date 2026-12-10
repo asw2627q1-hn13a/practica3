@@ -365,7 +365,9 @@ src/
 │   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
 │   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
 │   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
+│   ├── CommentItem.jsx       # un comment pla amb enllaços al comment pare i a la submission (FE-14, FE-19)
 │   ├── HideButton.jsx        # botó amaga/mostra d'una submission (FE-18)
+│   ├── FavoriteButton.jsx    # botó afegeix/treu de preferits d'una submission o comment (FE-17)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
 ├── features/             # pàgines agrupades per funcionalitat
@@ -376,12 +378,16 @@ src/
 │   │   ├── useIsHidden.js        # si l'usuari actiu ha amagat una submission (FE-18)
 │   │   ├── ListState.jsx         # càrrega, error i buit
 │   │   └── CommentRow.jsx        # fila d'un comment votat
+│   ├── favorites/            # preferits de submissions i comments (FE-17)
+│   │   ├── FavoritesPage.jsx     # /favorites
+│   │   └── useFavorites.js       # favorits de l'usuari actiu (FE-17)
 │   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
 │       ├── EditProfilePage.jsx   # /users/:id/edit
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
 │   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
 │   ├── ThreadsPage.jsx       # fils de l'usuari actiu (FE-15)
+│   ├── CommentsPage.jsx      # llista de comentaris recents (FE-14)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
@@ -392,6 +398,7 @@ src/
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
     ├── HideButton.css        # botó amaga/mostra (FE-18)
+    ├── FavoriteButton.css    # botó afegeix/treu de preferits (FE-17)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
@@ -423,9 +430,9 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 
 | Ruta | Pàgina | Història |
 |---|---|---|
-| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06, FE-18 |
+| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06, FE-17, FE-18 |
 | `/search?q=` | cerca | FE-07 |
-| `/submissions/:id` | submission + comments | FE-08, FE-18 |
+| `/submissions/:id` | submission + comments | FE-08, FE-17, FE-18 |
 | `/submit` | crear submission | FE-09 |
 | `/submissions/:id/edit` | editar submission | FE-10 |
 | `/comments/:id` | comment + subarbre | FE-13 |
@@ -480,6 +487,12 @@ la resta d'usuaris només hi veuen "respon".
 
 `/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
 Mostra cada comentari amb les respostes rebudes, i enllaça a la submission o al comentari pare.
+## Comentaris recents (FE-14)
+
+`/comments` (`src/pages/CommentsPage.jsx`) mostra els comentaris recents en l'ordre de l'API
+(més recent primer), amb `CommentItem`. Cada comentari enllaça a la seva pàgina, a la submission
+i al seu pare (`pare`); en un comentari directe, el pare enllaça a la submission. `CommentItem`
+també es reutilitza a l'activitat del perfil (FE-19).
 
 ## Editar el perfil (FE-21)
 
@@ -538,6 +551,29 @@ Cada submission té un botó **amaga** (o **mostra**, si ja la tens amagada). El
   i mira si la submission hi és. Si l'api-key no és la de cap usuari de `src/config/users.js`, o si
   la llista no es pot llegir, el botó no es mostra i la submission es veu igual.
 - Si l'API respon 409 en amagar (la submission ja estava amagada), el client ho tracta com a èxit.
+
+## Favorits de submissions i comments (FE-17)
+
+Cada submission i cada comment tenen un botó **afegeix a preferits** (o **treu de preferits**, si ja
+és favorit). El component és `FavoriteButton` (`src/components/FavoriteButton.jsx`) i apareix:
+
+- **Llistats** (`/`, `/news`, `/newest`, `/ask`): a cada fila, al costat de **amaga**.
+- **Detall** (`/submissions/:id`): a la capçalera de la submission i a cada comment de l'arbre,
+  també a les respostes.
+- **`/favorites`:** cada element té **treu de preferits**. En treure'l, desapareix de la llista
+  sense tornar a carregar-la.
+
+No apareix als resultats de cerca (`/search`).
+
+- **Estat inicial:** l'API no diu si un element és favorit (ni `Submission` ni `Comment` tenen aquest
+  camp). Per això `useFavorites` (`src/features/favorites/useFavorites.js`) llegeix una vegada per
+  pàgina la llista de favorits de l'usuari actiu (`GET /users/{id}/favorites/submissions` o
+  `/comments`) i mira si l'element hi és. La llista es torna a llegir quan canvia l'usuari al selector.
+- Si l'api-key no és la de cap usuari de `src/config/users.js`, o si la llista no es pot llegir, el
+  botó no es mostra i l'element es veu igual.
+- Si l'API respon 409 en marcar (ja era favorit), el client ho tracta com a èxit.
+- Si l'API respon 404 en desmarcar, el client ho tracta també com a èxit: vol dir que l'element no
+  era als favorits. L'API fa servir el 404 en els dos casos (no era favorit, o l'element no existeix).
 
 ## Problemes habituals
 

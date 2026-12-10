@@ -54,13 +54,14 @@ describe('Layout (FE-04)', () => {
     expect(within(nav()).getByRole('link', { name: 'nous' }).getAttribute('aria-current')).toBeNull()
   })
 
-  it('opens the page of a link without reloading', () => {
+  it('opens the page of a link without reloading', async () => {
     renderAt('/')
 
     fireEvent.click(within(nav()).getByRole('link', { name: 'comentaris' }))
 
     expect(currentUrl()).toBe('/comments')
-    expect(screen.getByRole('heading', { name: 'comentaris' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'comentaris recents' })).toBeTruthy()
+    expect(await screen.findByText('Encara no hi ha cap comentari.')).toBeTruthy()
     expect(within(nav()).getByRole('link', { name: 'comentaris' }).getAttribute('aria-current')).toBe('page')
   })
 
