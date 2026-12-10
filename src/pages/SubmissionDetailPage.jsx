@@ -5,8 +5,10 @@ import { comments as commentsApi, submissions as submissionsApi } from '../api'
 import CommentForm from '../components/CommentForm.jsx'
 import CommentTree from '../components/CommentTree.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import FavoriteButton from '../components/FavoriteButton.jsx'
 import HideButton from '../components/HideButton.jsx'
 import SubmissionHeader from '../components/SubmissionHeader.jsx'
+import { useFavorites } from '../features/favorites/useFavorites.js'
 import { useIsHidden } from '../features/privateLists/useIsHidden.js'
 
 /**
@@ -27,11 +29,19 @@ import { useIsHidden } from '../features/privateLists/useIsHidden.js'
  *
  * FE-18: the header has "amaga" / "mostra". Its state comes from useIsHidden, and
  * the button is only shown when that state is known (see the hook).
+ *
+ * FE-17: the header and every comment have "afegeix a preferits" / "treu de
+ * preferits". Their state comes from useFavorites, and the buttons are only shown
+ * when that state is known.
  */
 export default function SubmissionDetailPage() {
   const { id } = useParams()
   // Called before any return below: hooks must not depend on the loading state.
   const hiddenState = useIsHidden(id)
+  // FE-17: favorits de l'usuari actiu (la llista es llegeix una vegada).
+  const favState = useFavorites('submission')
+  // FE-17: favorits dels comentaris. Són independents de `reload`: no es tornen a llegir.
+  const commentFavs = useFavorites('comment')
   // Result of the last finished request: { id, submission } or { id, error }.
   const [result, setResult] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -100,20 +110,30 @@ export default function SubmissionDetailPage() {
   }
 
   const { submission } = current
+  const hideShown = hiddenState.status === 'ready'
+  const favShown = favState.status === 'ready'
+  // Sense cap botó, `null`: la capçalera no mostra cap separador.
+  const actions =
+    hideShown || favShown ? (
+      <>
+        {hideShown && (
+          <HideButton submissionId={submission.id} hidden={hiddenState.hidden} onChange={hiddenState.setHidden} />
+        )}
+        {hideShown && favShown && ' · '}
+        {favShown && (
+          <FavoriteButton
+            kind="submission"
+            id={submission.id}
+            favorited={favState.isFavorite(submission.id)}
+            onChange={(value) => favState.setFavorite(submission.id, value)}
+          />
+        )}
+      </>
+    ) : null
+
   return (
     <article className="submission-detail">
-      <SubmissionHeader
-        submission={submission}
-        actions={
-          hiddenState.status === 'ready' && (
-            <HideButton
-              submissionId={submission.id}
-              hidden={hiddenState.hidden}
-              onChange={hiddenState.setHidden}
-            />
-          )
-        }
-      />
+      <SubmissionHeader submission={submission} actions={actions} />
       <CommentForm label="Comentari nou" submitLabel="afegeix un comentari" onSubmit={addComment} />
       <section className="submission-detail__comments" aria-label="Comentaris">
         <CommentTree
@@ -121,6 +141,18 @@ export default function SubmissionDetailPage() {
           onReply={addReply}
           onEdit={editComment}
           onDelete={deleteComment}
+          renderActions={
+            commentFavs.status === 'ready'
+              ? (comment) => (
+                  <FavoriteButton
+                    kind="comment"
+                    id={comment.id}
+                    favorited={commentFavs.isFavorite(comment.id)}
+                    onChange={(value) => commentFavs.setFavorite(comment.id, value)}
+                  />
+                )
+              : undefined
+          }
         />
       </section>
     </article>

@@ -25,14 +25,18 @@ import ErrorMessage from './ErrorMessage.jsx'
  * for confirmation first, because its replies are deleted too. Nobody else
  * sees them, and the API would refuse them anyway (403).
  *
+ * With `renderActions(comment)` (FE-17), the node it returns is shown in the meta
+ * line, after the date (for example a favorite button). It is passed to the replies too.
+ *
  * @param {{
  *   comment: object,
  *   onReply?: (commentId: number, body: string) => Promise<unknown>,
  *   onEdit?: (commentId: number, body: string) => Promise<unknown>,
  *   onDelete?: (commentId: number) => Promise<unknown>,
+ *   renderActions?: (comment: object) => import('react').ReactNode,
  * }} props
  */
-export default function CommentNode({ comment, onReply, onEdit, onDelete }) {
+export default function CommentNode({ comment, onReply, onEdit, onDelete, renderActions }) {
   const { id, body, user, created_at, replies } = comment
   const vote = useVote('comment', comment)
   const [open, setOpen] = useState(null) // null | 'reply' | 'edit'
@@ -102,6 +106,7 @@ export default function CommentNode({ comment, onReply, onEdit, onDelete }) {
         <Link className="comment__time" to={paths.comment(id)}>
           <time dateTime={created_at}>{relativeTime(created_at)}</time>
         </Link>
+        {renderActions && <>{' · '}{renderActions(comment)}</>}
       </p>
       <VoteError vote={vote} />
       {open === 'edit' ? (
@@ -139,7 +144,14 @@ export default function CommentNode({ comment, onReply, onEdit, onDelete }) {
       {Array.isArray(replies) && replies.length > 0 && (
         <ul className="comment__replies">
           {replies.map((reply) => (
-            <CommentNode key={reply.id} comment={reply} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />
+            <CommentNode
+              key={reply.id}
+              comment={reply}
+              onReply={onReply}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              renderActions={renderActions}
+            />
           ))}
         </ul>
       )}

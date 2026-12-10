@@ -10,6 +10,7 @@ import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
 import HiddenPage from './features/privateLists/HiddenPage.jsx'
+import FavoritesPage from './features/favorites/FavoritesPage.jsx'
 import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
@@ -45,7 +46,7 @@ export default function App() {
             <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
             <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
 
-            <Route path="favorites" element={<PlaceholderPage title="preferits" story="FE-17" />} />
+            <Route path="favorites" element={<FavoritesPage />} />
             <Route path="hidden" element={<HiddenPage />} />
             <Route path="upvoted" element={<UpvotedPage />} />
 

@@ -336,3 +336,83 @@ describe('Amagar i mostrar al detall (FE-18)', () => {
     expect(fetchMock.mock.calls.map((call) => call[0]).some((u) => u.endsWith(`/users/${USERS[0].userId}/hidden`))).toBe(true)
   })
 })
+
+describe('Preferits al detall (FE-17)', () => {
+  const [FIRST] = USERS
+  const bob = { id: 10, body: 'parent comment', user: { id: 3, username: 'bob' }, created_at: '2026-12-01T11:00:00Z' }
+  const nested = { id: 11, body: 'nested reply', user: { id: 4, username: 'carol' }, created_at: '2026-12-01T12:00:00Z', replies: [] }
+
+  /** Answers the detail page by URL: favorites, hidden listing, or the submission with its comments. */
+  function mockDetail({ submissionFavs = [], commentFavs = [], comments = [] } = {}) {
+    return mockFetchByUrl((url) => {
+      if (url.includes('/favorites/submissions')) return jsonResponse(200, submissionFavs)
+      if (url.includes('/favorites/comments')) return jsonResponse(200, commentFavs)
+      if (url.includes('/hidden')) return jsonResponse(200, [])
+      return jsonResponse(200, submission({ comments }))
+    })
+  }
+
+  it('shows "afegeix a preferits" for the submission when it is not a favorite', async () => {
+    setActiveApiKey(FIRST.apiKey)
+    mockDetail()
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'afegeix a preferits' })).toBeTruthy()
+  })
+
+  it('shows "treu de preferits" for the submission when it is a favorite', async () => {
+    setActiveApiKey(FIRST.apiKey)
+    mockDetail({ submissionFavs: [submission({ id: 1 })] })
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'treu de preferits' })).toBeTruthy()
+  })
+
+  it('shows "amaga" and the favorite button side by side in the header', async () => {
+    setActiveApiKey(FIRST.apiKey)
+    mockDetail()
+
+    renderDetail()
+
+    await screen.findByRole('button', { name: 'amaga' })
+    const meta = document.querySelector('.submission-detail__meta').textContent
+    expect(meta).toContain('amaga')
+    expect(meta).toContain('afegeix a preferits')
+  })
+
+  it('shows the favorite state of each comment, nested replies included', async () => {
+    setActiveApiKey(FIRST.apiKey)
+    mockDetail({ commentFavs: [{ id: 11 }], comments: [{ ...bob, replies: [nested] }] })
+
+    renderDetail()
+
+    await screen.findByText('nested reply')
+    expect(screen.getByText('nested reply').closest('li').textContent).toContain('treu de preferits')
+    // the submission and the parent comment are not favorites
+    expect(screen.getAllByRole('button', { name: 'afegeix a preferits' })).toHaveLength(2)
+  })
+
+  it('marking a comment sends POST to its favorites and its button changes', async () => {
+    setActiveApiKey(FIRST.apiKey)
+    const fetchMock = mockFetchByUrl((url) => {
+      if (url.includes('/favorites/submissions')) return jsonResponse(200, [])
+      if (url.includes('/favorites/comments')) return jsonResponse(200, [])
+      if (url.includes('/hidden')) return jsonResponse(200, [])
+      if (url.endsWith('/comments/10/favorites')) return jsonResponse(201, { favorited: true })
+      return jsonResponse(200, submission({ comments: [bob] }))
+    })
+
+    renderDetail()
+    await screen.findByText('parent comment')
+    const commentButton = screen.getAllByRole('button', { name: 'afegeix a preferits' })[1] // the submission's comes first
+
+    fireEvent.click(commentButton)
+
+    expect(await screen.findByRole('button', { name: 'treu de preferits' })).toBeTruthy()
+    const post = fetchMock.mock.calls.find((call) => call[1]?.method === 'POST')
+    expect(post[0]).toMatch(/\/comments\/10\/favorites$/)
+    expect(post[1].headers['X-API-KEY']).toBe(FIRST.apiKey)
+  })
+})
