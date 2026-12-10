@@ -382,7 +382,6 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 | `/submissions/:id` | submission + comments | FE-08 |
 | `/submit` | crear submission | FE-09 |
 | `/submissions/:id/edit` | editar submission | FE-10 |
-| `/comments/:id/edit` | editar comment | FE-12 |
 | `/comments/:id` | comment + subarbre | FE-13 |
 | `/comments` | comments recents | FE-14 |
 | `/threads` | threads de l'usuari actiu | FE-15 |
