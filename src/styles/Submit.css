@@ -50,9 +50,14 @@
   color: var(--hn-muted);
 }
 
-.submit-form button {
-  justify-self: start;
+.submit-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-left: calc(4em + 8px);
+}
+
+.submit-form button {
   font: inherit;
 }
 
@@ -76,8 +81,33 @@
     margin-left: 0;
   }
 
-  .submit-form button {
+  .submit-form__actions {
     margin-left: 0;
+  }
+
+  .submit-form button {
     padding: 6px 14px; /* bigger tap target */
   }
+}
+
+/* "edita | esborra" of the author (FE-10): "esborra" is a button that looks
+   like the link next to it. */
+.submission-owner-actions__links {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+
+.submission-owner-actions__links a,
+.submission-owner-actions__links button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.submission-owner-actions .error-message {
+  margin: 0.4rem 0 0;
 }
