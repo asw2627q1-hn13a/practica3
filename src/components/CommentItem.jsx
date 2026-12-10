@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import '../styles/CommentItem.css'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 

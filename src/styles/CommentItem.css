@@ -1,0 +1,19 @@
+.comment-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-item__meta {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.comment-item__body {
+  margin-top: 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
