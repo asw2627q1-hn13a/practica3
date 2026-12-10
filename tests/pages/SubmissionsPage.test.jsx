@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setActiveApiKey } from '@/api'
@@ -76,5 +76,24 @@ describe('SubmissionsPage', () => {
 
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Torna-ho a provar' })).toBeTruthy()
+  })
+})
+
+describe('SubmissionsPage: amagar (FE-18)', () => {
+  it('hides a row with "amaga" and the row leaves the listing, without fetching again', async () => {
+    const fetchMock = mockFetch(
+      jsonResponse(200, [submission({ id: 1, title: 'Hide me' }), submission({ id: 2, title: 'Keep me' })]),
+      jsonResponse(201, { hidden: true }),
+    )
+
+    renderPage()
+    await screen.findByText('Hide me')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'amaga' })[0])
+
+    await waitFor(() => expect(screen.queryByText('Hide me')).toBeNull())
+    expect(screen.getByText('Keep me')).toBeTruthy()
+    expect(callOf(fetchMock, 1)[0]).toMatch(/\/submissions\/1\/hidden$/)
+    expect(fetchMock).toHaveBeenCalledTimes(2) // the list is not loaded again
   })
 })

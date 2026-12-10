@@ -4,10 +4,13 @@ import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
+import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
+import HiddenPage from './features/privateLists/HiddenPage.jsx'
+import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
 import CommentsPage from './pages/CommentsPage.jsx'
@@ -35,16 +38,15 @@ export default function App() {
 
           <Route path="submit" element={<SubmitPage />} />
           <Route path="submissions/:id" element={<SubmissionDetailPage />} />
-          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edita la submission" story="FE-10" />} />
+          <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
           <Route path="comments" element={<CommentsPage />} />
           <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
-          <Route path="comments/:id/edit" element={<PlaceholderPage title="edita el comentari" story="FE-12" />} />
           <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
 
           <Route path="favorites" element={<PlaceholderPage title="preferits" story="FE-17" />} />
-          <Route path="hidden" element={<PlaceholderPage title="amagades" story="FE-20" />} />
-          <Route path="upvoted" element={<PlaceholderPage title="votades" story="FE-20" />} />
+          <Route path="hidden" element={<HiddenPage />} />
+          <Route path="upvoted" element={<UpvotedPage />} />
 
           <Route path="users/:id" element={<ProfilePage />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />

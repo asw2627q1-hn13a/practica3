@@ -27,7 +27,6 @@ export const paths = {
   submission: (submissionId) => `/submissions/${id(submissionId)}`,
   editSubmission: (submissionId) => `/submissions/${id(submissionId)}/edit`,
   comment: (commentId) => `/comments/${id(commentId)}`,
-  editComment: (commentId) => `/comments/${id(commentId)}/edit`,
   user: (userId) => `/users/${id(userId)}`,
   editUser: (userId) => `/users/${id(userId)}/edit`,
 }

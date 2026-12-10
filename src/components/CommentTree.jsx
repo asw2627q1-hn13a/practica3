@@ -2,12 +2,17 @@ import CommentNode from './CommentNode.jsx'
 
 /**
  * The comment tree of a submission (FE-08). Renders the top-level comments; each
- * CommentNode renders its own replies recursively. `onReply` (FE-11) is passed
- * down to every comment, so each one can be replied to.
+ * CommentNode renders its own replies recursively. `onReply` (FE-11), `onEdit`
+ * and `onDelete` (FE-12) are passed down to every comment.
  *
- * @param {{comments: object[], onReply?: (commentId: number, body: string) => Promise<unknown>}} props
+ * @param {{
+ *   comments: object[],
+ *   onReply?: (commentId: number, body: string) => Promise<unknown>,
+ *   onEdit?: (commentId: number, body: string) => Promise<unknown>,
+ *   onDelete?: (commentId: number) => Promise<unknown>,
+ * }} props
  */
-export default function CommentTree({ comments, onReply }) {
+export default function CommentTree({ comments, onReply, onEdit, onDelete }) {
   if (!comments || comments.length === 0) {
     return <p className="comments__empty muted">Encara no hi ha comentaris.</p>
   }
@@ -15,7 +20,7 @@ export default function CommentTree({ comments, onReply }) {
   return (
     <ul className="comment-list">
       {comments.map((comment) => (
-        <CommentNode key={comment.id} comment={comment} onReply={onReply} />
+        <CommentNode key={comment.id} comment={comment} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />
       ))}
     </ul>
   )

@@ -50,9 +50,14 @@
   color: var(--hn-muted);
 }
 
-.submit-form button {
-  justify-self: start;
+.submit-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-left: calc(4em + 8px);
+}
+
+.submit-form button {
   font: inherit;
 }
 
@@ -76,8 +81,11 @@
     margin-left: 0;
   }
 
-  .submit-form button {
+  .submit-form__actions {
     margin-left: 0;
+  }
+
+  .submit-form button {
     padding: 6px 14px; /* bigger tap target */
   }
 }

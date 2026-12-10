@@ -3,6 +3,7 @@ import '../styles/Submissions.css'
 import { submissions as submissionsApi } from '../api'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import SubmissionList from '../components/SubmissionList.jsx'
+import HideButton from '../components/HideButton.jsx'
 
 /**
  * Submissions listing page (FE-06): one of news / newest / ask.
@@ -45,6 +46,13 @@ export default function SubmissionsPage({ list = 'news' }) {
     setReloadKey((key) => key + 1)
   }
 
+  // Hiding a submission takes it out of this listing (FE-18), without fetching again.
+  // Guarded like usePrivateList.remove: `r` is null while a retry is loading, and
+  // an error result has no items.
+  function removeItem(id) {
+    setResult((r) => (r && r.items ? { ...r, items: r.items.filter((i) => i.id !== id) } : r))
+  }
+
   const current = result?.list === list ? result : null
 
   if (!current) {
@@ -64,7 +72,10 @@ export default function SubmissionsPage({ list = 'news' }) {
       ) : current.items.length === 0 ? (
         <p className="submissions__state">No hi ha cap submission en aquest llistat.</p>
       ) : (
-        <SubmissionList submissions={current.items} />
+        <SubmissionList
+          submissions={current.items}
+          renderActions={(s) => <HideButton submissionId={s.id} onChange={() => removeItem(s.id)} />}
+        />
       )}
     </section>
   )

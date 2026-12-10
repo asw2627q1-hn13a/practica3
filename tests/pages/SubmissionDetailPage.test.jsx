@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { setActiveApiKey } from '@/api'
+import { USERS } from '@/config/users.js'
 import SubmissionDetailPage from '@/pages/SubmissionDetailPage.jsx'
-import { callOf, jsonResponse, mockFetch } from '../helpers.js'
+import { callOf, jsonResponse, mockFetch, mockFetchByUrl } from '../helpers.js'
 
 function submission(overrides = {}) {
   return {
@@ -120,6 +121,80 @@ describe('SubmissionDetailPage (FE-08)', () => {
   })
 })
 
+describe('Edit and delete own comment (FE-12)', () => {
+  const [OWNER] = USERS
+  const own = {
+    id: 30,
+    body: 'Text original',
+    user: { id: OWNER.userId, username: 'alice' },
+    created_at: '2026-12-01T11:00:00Z',
+    replies: [],
+  }
+
+  /**
+   * Fake API that answers by method and path (not by call order, so other
+   * requests of the page do not move them) and records every request.
+   * `comments` is the tree returned by GET /submissions/1, which can change.
+   */
+  function fakeApi(state) {
+    const calls = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, init) => {
+        const path = new URL(url).pathname.replace(/^\/api\/v1/, '')
+        const body = init.body ? JSON.parse(init.body) : undefined
+        calls.push({ method: init.method, path, body, apiKey: init.headers['X-API-KEY'] })
+
+        if (init.method === 'GET' && path === '/submissions/1') {
+          return jsonResponse(200, submission({ comments: state.comments }))
+        }
+        if (init.method === 'PUT' && path === '/comments/30') {
+          state.comments = [{ ...own, body: body.body }]
+          return jsonResponse(200, state.comments[0])
+        }
+        if (init.method === 'DELETE' && path === '/comments/30') {
+          state.comments = []
+          return new Response(null, { status: 204 })
+        }
+        return jsonResponse(200, [])
+      }),
+    )
+    return calls
+  }
+
+  it('edits the comment with PUT and shows the tree loaded again', async () => {
+    setActiveApiKey(OWNER.apiKey)
+    const calls = fakeApi({ comments: [own] })
+    renderDetail()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'edita' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Edita el comentari' }), { target: { value: 'Text nou' } })
+    fireEvent.click(screen.getByRole('button', { name: 'desa' }))
+
+    expect(await screen.findByText('Text nou', { selector: '.comment__body' })).toBeTruthy()
+    expect(calls.find((call) => call.method === 'PUT')).toEqual({
+      method: 'PUT',
+      path: '/comments/30',
+      body: { body: 'Text nou' },
+      apiKey: OWNER.apiKey,
+    })
+    expect(calls.filter((call) => call.method === 'GET' && call.path === '/submissions/1')).toHaveLength(2)
+  })
+
+  it('deletes the comment with DELETE and shows the tree loaded again', async () => {
+    setActiveApiKey(OWNER.apiKey)
+    vi.stubGlobal('confirm', vi.fn(() => true))
+    const calls = fakeApi({ comments: [own] })
+    renderDetail()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'esborra' }))
+
+    expect(await screen.findByText('Encara no hi ha comentaris.')).toBeTruthy()
+    expect(calls.some((call) => call.method === 'DELETE' && call.path === '/comments/30')).toBe(true)
+    expect(calls.filter((call) => call.method === 'GET' && call.path === '/submissions/1')).toHaveLength(2)
+  })
+})
+
 describe('Comment and reply (FE-11)', () => {
   const bobComment = {
     id: 10,
@@ -218,5 +293,46 @@ describe('Comment and reply (FE-11)', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('Comment with id=10 not found')
     expect(screen.getByRole('textbox', { name: 'Resposta a bob' }).value).toBe('Hola')
+  })
+})
+
+describe('Amagar i mostrar al detall (FE-18)', () => {
+  it('shows no button and makes one request when the api-key is not a known user', async () => {
+    setActiveApiKey('test-key')
+    const fetchMock = mockFetch(jsonResponse(200, submission({ id: 1 })))
+
+    renderDetail()
+
+    expect(await screen.findByRole('heading', { name: /a thing/i })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /amaga|mostra/ })).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows "mostra" when the submission is in the active user\'s hidden listing', async () => {
+    setActiveApiKey(USERS[0].apiKey)
+    mockFetchByUrl((url) =>
+      url.includes('/users/')
+        ? jsonResponse(200, [submission({ id: 1 })])
+        : jsonResponse(200, submission({ id: 1 })),
+    )
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'mostra' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'amaga' })).toBeNull()
+  })
+
+  it('shows "amaga" when the submission is not in the hidden listing', async () => {
+    setActiveApiKey(USERS[0].apiKey)
+    const fetchMock = mockFetchByUrl((url) =>
+      url.includes('/users/')
+        ? jsonResponse(200, [submission({ id: 99 })]) // another submission is hidden, not this one
+        : jsonResponse(200, submission({ id: 1 })),
+    )
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'amaga' })).toBeTruthy()
+    expect(fetchMock.mock.calls.map((call) => call[0]).some((u) => u.endsWith(`/users/${USERS[0].userId}/hidden`))).toBe(true)
   })
 })

@@ -29,7 +29,7 @@ Seguiment del projecte (backlog, sprints i tasques) a Taiga:
 | Backend desplegat a Render      | https://practica1-65h7.onrender.com/ |
 | API REST (URL base)             | https://practica1-65h7.onrender.com/api/v1 |
 | Especificació OpenAPI           | [`api/api.yaml`](https://github.com/asw2627q1-hn13a/practica1/blob/main/api/api.yaml) (repositori del backend) |
-| Client web desplegat            | _Pendent (FE-05)_ |
+| Client web desplegat            | https://practica3-4lw9.onrender.com/ |
 
 ## Tecnologies
 
@@ -146,13 +146,58 @@ existeixin a la base de dades del backend que facis servir:
   entra a https://practica1-65h7.onrender.com/, fes **login** amb GitHub, clica el teu nom
   d'usuari i copia el camp **your api-key**.
 
+Cada usuari de `src/config/users.js` també té el seu `userId`: l'**id numèric** que aquest usuari té a la
+mateixa base de dades del backend (ho necessiten `/hidden` i `/upvoted`, perquè les rutes de l'API són
+`/users/{id}/...` i no admeten l'api-key). Ha de ser coherent amb la seva api-key.
+
 > Les api-keys donen accés a l'API en nom de l'usuari. Les que hi ha al codi són només de
 > proves: no hi posis la teva api-key personal ni les facis servir per a res més.
 
 ## Desplegament
 
-_Pendent (FE-05)._ Quan el client estigui desplegat, aquí s'hi afegiran l'URL i les
-instruccions.
+El client està desplegat a Render com a *Static Site*: https://practica3-4lw9.onrender.com/
+
+Per accedir al backend s'ha de seleccionar un dels usuaris del desplegable que hi ha a dalt a l'esquerra.
+
+### Configuració a Render
+
+| Paràmetre         | Valor                                              |
+|-------------------|----------------------------------------------------|
+| Repositori        | `asw2627q1-hn13a/practica3`                        |
+| Branca            | `develop` (es desplega automàticament a cada push) |
+| Root Directory    | *(buit: arrel del repositori)*                     |
+| Build Command     | `npm install && npm run build`                     |
+| Publish Directory | `dist`                                             |
+
+> **Nota:** mentre duri el desenvolupament es desplega la branca `develop`. Quan s'acabi, es
+> canviarà la configuració perquè es desplegui `main`.
+
+### URL de l'API (`VITE_API_URL`)
+
+Com que `.env` no es puja al repositori, a Render la variable es defineix a l'apartat
+*Environment* del servei:
+
+| Key            | Value                                        |
+|----------------|----------------------------------------------|
+| `VITE_API_URL` | `https://practica1-65h7.onrender.com/api/v1` |
+
+Vite incrusta el valor al codi **en temps de build**: si es canvia, cal tornar a desplegar perquè
+tingui efecte.
+
+El backend ha de permetre peticions CORS des de l'origen del client desplegat
+(`https://practica3-4lw9.onrender.com`), a més de `http://localhost:5173` per al desenvolupament.
+
+### Redirecció de totes les rutes a `index.html`
+
+L'aplicació és una SPA: les rutes (`/newest`, `/submissions/7`...) les resol React Router al
+navegador i no existeixen com a fitxers a `dist/`. Perquè funcioni accedir directament a una ruta
+interna o recarregar-la, a Render (*Redirects/Rewrites*) hi ha aquesta regla:
+
+| Source | Destination   | Action  |
+|--------|---------------|---------|
+| `/*`   | `/index.html` | Rewrite |
+
+Sense aquesta regla, Render retorna un 404 en recarregar qualsevol pàgina que no sigui `/`.
 
 ## Capa de servei de l'API (FE-02)
 
@@ -264,7 +309,8 @@ tests/
 │   └── resources.test.js         # cada operació de l'API: mètode, ruta i cos
 ├── routes.test.js                # rutes de src/routes.js
 ├── features/
-│   └── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   ├── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   └── privateLists/privateLists.test.jsx  # hidden i upvoted (FE-20)
 └── components/
     ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
     └── Layout.test.jsx           # barra superior, navegació, cercador i rutes (FE-04)
@@ -320,9 +366,17 @@ src/
 │   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
 │   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
 │   ├── CommentItem.jsx       # un comment pla amb enllaços al comment pare i a la submission (FE-14, FE-19)
+│   ├── HideButton.jsx        # botó amaga/mostra d'una submission (FE-18)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
 ├── features/             # pàgines agrupades per funcionalitat
+│   ├── privateLists/         # llistats privats hidden i upvoted (FE-20)
+│   │   ├── HiddenPage.jsx        # /hidden
+│   │   ├── UpvotedPage.jsx       # /upvoted
+│   │   ├── usePrivateList.js     # càrrega del llistat de l'usuari actiu
+│   │   ├── useIsHidden.js        # si l'usuari actiu ha amagat una submission (FE-18)
+│   │   ├── ListState.jsx         # càrrega, error i buit
+│   │   └── CommentRow.jsx        # fila d'un comment votat
 │   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
 │       ├── EditProfilePage.jsx   # /users/:id/edit
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
@@ -336,6 +390,8 @@ src/
     ├── Layout.css            # barra superior i disseny responsive
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
+    ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
+    ├── HideButton.css        # botó amaga/mostra (FE-18)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
@@ -347,6 +403,18 @@ tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Te
 Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
 el seu CSS a `src/styles/` i el seu test a `tests/components/`.
 
+## Editar i esborrar la pròpia submission (FE-10)
+
+A la pàgina d'una submission, el seu autor veu **edita | esborra**. "edita" obre
+`/submissions/:id/edit` (`src/pages/EditSubmissionPage.jsx`), amb el mateix formulari que `/submit`
+(`SubmissionForm`) omplert amb el títol, la url i el text; "desa" envia els canvis i torna a la
+submission. "esborra" demana confirmació (també s'esborren els comentaris) i porta a `/newest`.
+
+Per saber si l'usuari actiu és l'autor, `useIsActiveUser` (`src/utils/useIsActiveUser.js`) compara
+l'id de l'autor amb l'`userId` de l'usuari triat al selector (`src/config/users.js`, el mateix que fa
+servir FE-20), sense cap petició a l'API. Si no ho és, no es mostren les accions i la pàgina d'edició
+diu que només pots editar les teves submissions.
+
 ## Layout i navegació (FE-04)
 
 Totes les pàgines es mostren dins de `Layout`: la barra taronja de Hacker News (logo, *new |
@@ -355,18 +423,17 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 
 | Ruta | Pàgina | Història |
 |---|---|---|
-| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06 |
+| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06, FE-18 |
 | `/search?q=` | cerca | FE-07 |
-| `/submissions/:id` | submission + comments | FE-08 |
+| `/submissions/:id` | submission + comments | FE-08, FE-18 |
 | `/submit` | crear submission | FE-09 |
 | `/submissions/:id/edit` | editar submission | FE-10 |
-| `/comments/:id/edit` | editar comment | FE-12 |
 | `/comments/:id` | comment + subarbre | FE-13 |
 | `/comments` | comments recents | FE-14 |
 | `/threads` | threads de l'usuari actiu | FE-15 |
 | `/favorites` | favorits | FE-17 |
 | `/users/:id` | perfil | FE-19 |
-| `/hidden`, `/upvoted` | contingut hidden / upvoted | FE-20 |
+| `/hidden`, `/upvoted` | contingut hidden / upvoted | FE-20, FE-18 |
 | `/users/:id/edit` | editar perfil | FE-21 |
 
 **Per fer una pàgina nova:** crea-la a `src/pages/` i, a `App.jsx`, canvia el `<PlaceholderPage>`
@@ -387,8 +454,8 @@ import { paths } from '../routes.js'
   barra: `<Layout userArea={<UserSelector />} />` a `App.jsx`.
 - **Errors:** cada pàgina té el seu `ErrorBoundary`, així un error en una pàgina no amaga la barra.
 - **Desplegament (FE-05):** com que les rutes són URL reals (`/newest`, `/submissions/7`...), el
-  servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
-  `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
+  servidor estàtic ha de servir `index.html` per a qualsevol ruta (vegeu *Desplegament*). Si no,
+  recarregar una pàgina que no sigui `/` dona 404.
 
 ## Comentaris i respostes (FE-11)
 
@@ -398,7 +465,16 @@ les respostes, a qualsevol profunditat). Tots dos fan servir `CommentForm`
 (`src/components/CommentForm.jsx`), que no envia textos en blanc, desactiva el botó mentre envia i,
 si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina torna a carregar la
 submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
-servirà per editar un comentari (FE-12).
+serveix per editar un comentari (FE-12).
+
+## Editar i esborrar el propi comentari (FE-12)
+
+A l'arbre de comentaris, l'autor d'un comentari hi veu **respon | edita | esborra** (`CommentNode`).
+"edita" canvia el text per un `CommentForm` omplert amb el text actual; "desa" envia
+`PUT /comments/{id}` i "cancel·la" torna al text. "esborra" demana confirmació (també s'esborren les
+respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pàgina torna a carregar
+la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
+la resta d'usuaris només hi veuen "respon".
 
 ## Comentaris recents (FE-14)
 
@@ -435,6 +511,35 @@ tria un altre usuari al selector, el perfil es torna a carregar.
 
 Per carregar dades amb estat de càrrega, error i reintent hi ha `useApiData`
 (`src/utils/useApiData.js`), que cancel·la la petició anterior quan canvien les dependències.
+
+## Contingut hidden i upvoted (FE-20)
+
+`/hidden` (`src/features/privateLists/HiddenPage.jsx`) mostra les submissions que l'usuari actiu ha
+amagat (`GET /users/{id}/hidden`). `/upvoted` (`UpvotedPage.jsx`) mostra les submissions i els comments
+que ha votat (`GET /users/{id}/upvoted/submissions` i `/upvoted/comments`), en dues seccions que
+carreguen i reintenten per separat.
+
+- Són llistats **privats**: l'API respon 403 si l'`{id}` no és el de l'usuari de l'api-key, i el
+  client mostra aquest error. L'`{id}` és el `userId` de l'usuari triat a `src/config/users.js`.
+- Si es canvia d'usuari amb el selector, els llistats es tornen a carregar.
+- A `/upvoted` només es llisten. A `/hidden`, el botó **mostra** torna a mostrar una submission
+  (FE-18). Els enllaços cap a aquestes pàgines surten del perfil (FE-19).
+
+## Amagar i mostrar submissions (FE-18)
+
+Cada submission té un botó **amaga** (o **mostra**, si ja la tens amagada). El component és
+`HideButton` (`src/components/HideButton.jsx`) i apareix als llistats, al detall
+(`/submissions/:id`) i a `/hidden`.
+
+- **Llistats** (`/`, `/news`, `/newest`, `/ask`): en amagar una submission, desapareix de la llista
+  sense tornar a carregar-la. Aquests llistats només ofereixen **amaga**, perquè l'API ja no retorna
+  les submissions amagades.
+- **`/hidden`:** cada fila té **mostra**, que torna a mostrar la submission i la treu d'aquesta llista.
+- **Detall:** l'API no diu si una submission està amagada (l'objecte `Submission` no té aquest camp).
+  Per això `useIsHidden` (`src/features/privateLists/useIsHidden.js`) llegeix `GET /users/{id}/hidden`
+  i mira si la submission hi és. Si l'api-key no és la de cap usuari de `src/config/users.js`, o si
+  la llista no es pot llegir, el botó no es mostra i la submission es veu igual.
+- Si l'API respon 409 en amagar (la submission ja estava amagada), el client ho tracta com a èxit.
 
 ## Problemes habituals
 
