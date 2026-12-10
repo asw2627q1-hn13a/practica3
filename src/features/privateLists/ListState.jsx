@@ -1,9 +1,9 @@
 import ErrorMessage from '../../components/ErrorMessage.jsx'
 
 /**
- * Shows what a private listing needs besides its items (FE-20): "choose a user",
- * loading, error (with retry) and empty states. When the items are ready it
- * calls `children(items)`.
+ * Shows the common states for a user-scoped list (FE-15 threads and FE-20 private
+ * lists): "choose a user", loading, error (with retry) and empty. When the items
+ * are ready it calls `children(items)`.
  *
  * @param {{list: ReturnType<import('./usePrivateList.js').usePrivateList>, emptyText: string, children: (items: object[]) => import('react').ReactNode}} props
  */

@@ -15,6 +15,7 @@ import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
 import { VotesProvider } from './features/votes/VotesProvider.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
 import CommentsPage from './pages/CommentsPage.jsx'
 
 /**
@@ -45,7 +46,7 @@ export default function App() {
 
             <Route path="comments" element={<CommentsPage />} />
             <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
-            <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
+            <Route path="threads" element={<ThreadsPage />} />
 
             <Route path="favorites" element={<FavoritesPage />} />
             <Route path="hidden" element={<HiddenPage />} />

@@ -392,6 +392,7 @@ src/
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
 │   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
+│   ├── ThreadsPage.jsx       # fils de l'usuari actiu (FE-15)
 │   ├── CommentsPage.jsx      # llista de comentaris recents (FE-14)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
@@ -399,6 +400,7 @@ src/
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
+    ├── ThreadsPage.css       # llista de fils (FE-15)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
     ├── Votes.css             # fletxa de vot (FE-16)
@@ -504,6 +506,12 @@ Els comments mostren ara també els seus punts.
   `src/config/users.js`). Només ho fa quan hi ha alguna fletxa a la pantalla, es manté en canviar de pàgina i
   es torna a carregar en canviar d'usuari al selector o en recarregar.
 - Sense usuari conegut al selector no es mostra cap fletxa.
+
+## Fils de l'usuari (FE-15)
+
+`/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
+Mostra cada comentari amb les respostes rebudes, i enllaça a la submission o al comentari pare.
+
 ## Comentaris recents (FE-14)
 
 `/comments` (`src/pages/CommentsPage.jsx`) mostra els comentaris recents en l'ordre de l'API
