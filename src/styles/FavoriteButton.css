@@ -1,0 +1,24 @@
+/* "afegeix a preferits" / "treu de preferits": looks like a plain text link, as HideButton. */
+.favorite-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.favorite-button:hover {
+  text-decoration: underline;
+}
+
+.favorite-button:disabled {
+  color: var(--hn-muted);
+  cursor: default;
+}
+
+/* Error of a failed favorite/unfavorite: a short inline text, not a box (see FavoriteButton.jsx). */
+.favorite-button__error {
+  margin-left: 0.35rem;
+  color: #7a1f1b;
+}

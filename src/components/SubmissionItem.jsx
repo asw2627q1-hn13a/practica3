@@ -11,9 +11,12 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
  * links to its own detail page (FE-08). The comments count always links to the
  * detail page.
  *
- * @param {{submission: object, rank?: number}} props
+ * An optional `actions` node (for example a HideButton, FE-18) is shown at the
+ * end of the meta line. This component does not know what the actions do.
+ *
+ * @param {{submission: object, rank?: number, actions?: import('react').ReactNode}} props
  */
-export default function SubmissionItem({ submission, rank }) {
+export default function SubmissionItem({ submission, rank, actions }) {
   const { id, title, url, domain, submission_type, points, comments_count, user, created_at } = submission
 
   const detailHref = paths.submission(id)
@@ -47,6 +50,7 @@ export default function SubmissionItem({ submission, rank }) {
           <Link className="submission__comments" to={detailHref}>
             {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
           </Link>
+          {actions && <>{' · '}{actions}</>}
         </p>
       </div>
     </li>

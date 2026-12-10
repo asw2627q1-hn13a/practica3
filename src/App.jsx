@@ -4,9 +4,19 @@ import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import CommentPage from './pages/CommentPage.jsx'
 import SubmissionsPage from './pages/SubmissionsPage.jsx'
+import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
+import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import EditProfilePage from './features/profile/EditProfilePage.jsx'
+import HiddenPage from './features/privateLists/HiddenPage.jsx'
+import FavoritesPage from './features/favorites/FavoritesPage.jsx'
+import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
+import SubmitPage from './pages/SubmitPage.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
+import CommentsPage from './pages/CommentsPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -27,22 +37,21 @@ export default function App() {
           <Route path="news" element={<SubmissionsPage list="news" />} />
           <Route path="newest" element={<SubmissionsPage list="newest" />} />
           <Route path="ask" element={<SubmissionsPage list="ask" />} />
-          <Route path="search" element={<PlaceholderPage title="search" story="FE-07" />} />
+          <Route path="search" element={<SearchPage />} />
 
-          <Route path="submit" element={<PlaceholderPage title="submit" story="FE-09" />} />
-          <Route path="submissions/:id" element={<PlaceholderPage title="submission" story="FE-08" />} />
-          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edit submission" story="FE-10" />} />
+          <Route path="submit" element={<SubmitPage />} />
+          <Route path="submissions/:id" element={<SubmissionDetailPage />} />
+          <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
-          <Route path="comments" element={<PlaceholderPage title="comments" story="FE-14" />} />
+          <Route path="comments" element={<CommentsPage />} />
           <Route path="comments/:id" element={<CommentPage />} />
-          <Route path="comments/:id/edit" element={<PlaceholderPage title="edit comment" story="FE-12" />} />
-          <Route path="threads" element={<PlaceholderPage title="threads" story="FE-15" />} />
+          <Route path="threads" element={<ThreadsPage />} />
 
-          <Route path="favorites" element={<PlaceholderPage title="favorites" story="FE-17" />} />
-          <Route path="hidden" element={<PlaceholderPage title="hidden" story="FE-20" />} />
-          <Route path="upvoted" element={<PlaceholderPage title="upvoted" story="FE-20" />} />
+          <Route path="favorites" element={<FavoritesPage />} />
+          <Route path="hidden" element={<HiddenPage />} />
+          <Route path="upvoted" element={<UpvotedPage />} />
 
-          <Route path="users/:id" element={<PlaceholderPage title="profile" story="FE-19" />} />
+          <Route path="users/:id" element={<ProfilePage />} />
           <Route path="users/:id/edit" element={<EditProfilePage />} />
 
           <Route path="*" element={<NotFoundPage />} />

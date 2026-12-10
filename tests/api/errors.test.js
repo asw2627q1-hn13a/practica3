@@ -44,7 +44,7 @@ describe('ApiError.fromResponse', () => {
 
     expect(error.status).toBe(502)
     expect(error.code).toBe('internal_server_error')
-    expect(error.message).toContain('server')
+    expect(error.message).toContain('servidor')
     expect(error.details).toBeNull()
   })
 

@@ -26,5 +26,16 @@ export function mockFetch(...responses) {
   return fetchMock
 }
 
+/**
+ * Like mockFetch, but the answer depends on the URL: `answer(url)` returns the
+ * Response for that call. Use it when the order of the calls is not fixed (for
+ * example, a page that loads two different resources).
+ */
+export function mockFetchByUrl(answer) {
+  const fetchMock = vi.fn(async (url) => answer(url).clone())
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
 /** [url, init] of the n-th call of a fetch mock. */
 export const callOf = (fetchMock, n = 0) => fetchMock.mock.calls[n]

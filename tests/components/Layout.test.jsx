@@ -27,7 +27,7 @@ beforeEach(() => {
   mockFetch(jsonResponse(200, []))
 })
 
-const nav = () => screen.getByRole('navigation', { name: 'Main' })
+const nav = () => screen.getByRole('navigation', { name: 'Principal' })
 const currentUrl = () => screen.getByTestId('url').textContent
 
 describe('Layout (FE-04)', () => {
@@ -35,9 +35,9 @@ describe('Layout (FE-04)', () => {
     renderAt('/')
 
     expect(screen.getByRole('link', { name: 'Hacker News' }).getAttribute('href')).toBe('/')
-    expect(screen.getByRole('link', { name: 'Hacker News home' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Inici de Hacker News' }).getAttribute('href')).toBe('/')
     const links = within(nav()).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['new', 'threads', 'comments', 'ask', 'submit'])
+    expect(links.map((link) => link.textContent)).toEqual(['nous', 'fils', 'comentaris', 'pregunta', 'envia'])
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/newest',
       '/threads',
@@ -50,43 +50,61 @@ describe('Layout (FE-04)', () => {
   it('marks the link of the current page', () => {
     renderAt('/ask')
 
-    expect(within(nav()).getByRole('link', { name: 'ask' }).getAttribute('aria-current')).toBe('page')
-    expect(within(nav()).getByRole('link', { name: 'new' }).getAttribute('aria-current')).toBeNull()
+    expect(within(nav()).getByRole('link', { name: 'pregunta' }).getAttribute('aria-current')).toBe('page')
+    expect(within(nav()).getByRole('link', { name: 'nous' }).getAttribute('aria-current')).toBeNull()
   })
 
-  it('opens the page of a link without reloading', () => {
+  it('opens the page of a link without reloading', async () => {
     renderAt('/')
 
-    fireEvent.click(within(nav()).getByRole('link', { name: 'comments' }))
+    fireEvent.click(within(nav()).getByRole('link', { name: 'comentaris' }))
 
     expect(currentUrl()).toBe('/comments')
-    expect(screen.getByRole('heading', { name: 'comments' })).toBeTruthy()
-    expect(within(nav()).getByRole('link', { name: 'comments' }).getAttribute('aria-current')).toBe('page')
+    expect(await screen.findByRole('heading', { name: 'comentaris recents' })).toBeTruthy()
+    expect(await screen.findByText('Encara no hi ha cap comentari.')).toBeTruthy()
+    expect(within(nav()).getByRole('link', { name: 'comentaris' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('every route of the top bar has a page', () => {
     for (const url of ['/', '/news', '/newest', '/ask', '/comments', '/threads', '/submit', '/search']) {
       const { unmount } = renderAt(url)
-      expect(screen.queryByRole('heading', { name: 'Page not found' })).toBeNull()
+      expect(screen.queryByRole('heading', { name: 'Pàgina no trobada' })).toBeNull()
       unmount()
     }
   })
 
-  it('has a page for the detail routes', () => {
+  it('has a page for the detail routes', async () => {
+    // /submissions/:id renders the real detail page (FE-08), which fetches the
+    // submission: answer with one and check its title is shown.
+    mockFetch(
+      jsonResponse(200, {
+        id: 7,
+        title: 'A submission',
+        url: null,
+        domain: null,
+        submission_type: 'text',
+        text: 'body',
+        points: 1,
+        comments_count: 0,
+        user: { id: 2, username: 'alice' },
+        created_at: '2026-12-01T10:00:00Z',
+        comments: [],
+      }),
+    )
     renderAt('/submissions/7')
-    expect(screen.getByRole('heading', { name: 'submission' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'A submission' })).toBeTruthy()
   })
 
   it('shows a not found page, with the top bar, for unknown URLs', () => {
     renderAt('/does-not-exist')
 
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Pàgina no trobada' })).toBeTruthy()
     expect(nav()).toBeTruthy()
   })
 })
 
 describe('Search box', () => {
-  const searchBox = () => screen.getByRole('searchbox', { name: 'Search submissions' })
+  const searchBox = () => screen.getByRole('searchbox', { name: 'Cerca submissions' })
 
   it('opens the search page with the query', () => {
     // React 19 builds a FormData of the form when a submit starts a navigation,
@@ -99,7 +117,7 @@ describe('Search box', () => {
     fireEvent.submit(searchBox())
 
     expect(currentUrl()).toBe('/search?q=rails+%26+react')
-    expect(screen.getByRole('heading', { name: 'search' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'cerca' })).toBeTruthy()
     expect(searchBox().value).toBe('rails & react')
   })
 

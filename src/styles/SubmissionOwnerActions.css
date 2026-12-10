@@ -1,0 +1,21 @@
+/* "edita | esborra" of the author (FE-10): "esborra" is a button that looks
+   like the link next to it. */
+.submission-owner-actions__links {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+
+.submission-owner-actions__links a,
+.submission-owner-actions__links button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.submission-owner-actions .error-message {
+  margin: 0.4rem 0 0;
+}

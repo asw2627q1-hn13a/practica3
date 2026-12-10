@@ -12,9 +12,9 @@
 //   error.details  per-field errors (422) or extra data (409), or null
 
 export const NETWORK_ERROR_MESSAGE =
-  'Cannot reach the server. Check your connection or try again in a moment.'
+  "No es pot connectar amb el servidor. Comprova la connexió o torna-ho a provar d'aquí a una estona."
 
-const UNKNOWN_ERROR_MESSAGE = 'Something went wrong. Please try again.'
+const UNKNOWN_ERROR_MESSAGE = 'Alguna cosa ha fallat. Torna-ho a provar.'
 
 // Fallback codes for when the answer has no usable JSON body (e.g. an HTML
 // error page from a proxy or from Render while the back-end is waking up).
@@ -59,7 +59,7 @@ export class ApiError extends Error {
     return new ApiError({
       status,
       code: (isApiBody && body.error) || CODE_BY_STATUS[status] || (status >= 500 ? 'internal_server_error' : 'unknown_error'),
-      message: isApiBody ? body.message : status >= 500 ? 'The server had a problem. Please try again later.' : UNKNOWN_ERROR_MESSAGE,
+      message: isApiBody ? body.message : status >= 500 ? 'El servidor ha tingut un problema. Torna-ho a provar més tard.' : UNKNOWN_ERROR_MESSAGE,
       details: (isApiBody && body.details) || null,
     })
   }

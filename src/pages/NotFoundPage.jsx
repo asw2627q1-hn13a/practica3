@@ -5,9 +5,9 @@ import { paths } from '../routes.js'
 export default function NotFoundPage() {
   return (
     <section className="placeholder-page">
-      <h1 className="page-title">Page not found</h1>
+      <h1 className="page-title">Pàgina no trobada</h1>
       <p className="muted">
-        There is nothing here. <Link to={paths.news}>Go back to the front page</Link>.
+        Aquí no hi ha res. <Link to={paths.news}>Torna a la portada</Link>.
       </p>
     </section>
   )
