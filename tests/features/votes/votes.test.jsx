@@ -5,7 +5,10 @@ import { setActiveApiKey } from '@/api'
 import SubmissionList from '@/components/SubmissionList.jsx'
 import { USERS } from '@/config/users.js'
 import { VotesProvider } from '@/features/votes/VotesProvider.jsx'
+import CommentPage from '@/pages/CommentPage.jsx'
+import CommentsPage from '@/pages/CommentsPage.jsx'
 import SubmissionDetailPage from '@/pages/SubmissionDetailPage.jsx'
+import ThreadsPage from '@/pages/ThreadsPage.jsx'
 import { jsonResponse } from '../../helpers.js'
 
 const [FIRST, SECOND] = USERS
@@ -224,6 +227,24 @@ describe('Votes on submissions (FE-16)', () => {
     expect(screen.getByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
   })
 
+  it('ignores a second click in the same tick: only one request is sent and the points go up once', async () => {
+    const fetchMock = fakeApi({ 'POST /submissions/1/votes': jsonResponse(200, { points: 6 }) })
+    renderList([submission({ points: 5 })])
+
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    // Both clicks run before React renders again, so `pending` is still false in the second one.
+    act(() => {
+      arrow.click()
+      arrow.click()
+    })
+
+    expect(screen.getByText(/6 punts/)).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+    expect(callsTo(fetchMock, 'POST', '/submissions/1/votes')).toHaveLength(1)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('names each arrow after its item, for screen readers', async () => {
     fakeApi({ 'GET /users/1/upvoted/submissions': jsonResponse(200, [submission({ id: 2, title: 'Second one' })]) })
     renderList([submission({ id: 1, title: 'First one' }), submission({ id: 2, title: 'Second one' })])
@@ -327,5 +348,128 @@ describe('Votes on comments (FE-16)', () => {
     renderDetail()
 
     expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+  })
+})
+
+describe('Votes on submission header without points (FE-16)', () => {
+  it('does not show "undefined punts" when the answer has no points', async () => {
+    const { points: _points, ...withoutPoints } = submission({ user: { id: FIRST.userId, username: 'me' }, comments: [] })
+    fakeApi({ 'GET /submissions/1': jsonResponse(200, withoutPoints) })
+    render(
+      <MemoryRouter initialEntries={['/submissions/1']}>
+        <VotesProvider>
+          <Routes>
+            <Route path="/submissions/:id" element={<SubmissionDetailPage />} />
+          </Routes>
+        </VotesProvider>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Sample submission')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/undefined/)
+  })
+})
+
+describe('Votes on comments in threads, comments and comment pages (FE-16)', () => {
+  const other = (over = {}) => comment({ id: 20, body: 'comment of bob', points: 3, ...over })
+
+  const renderAt = (path, routePath, page) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <VotesProvider>
+          <Routes>
+            <Route path={routePath} element={page} />
+          </Routes>
+        </VotesProvider>
+      </MemoryRouter>,
+    )
+
+  async function voteAndUnvote(fetchMock, id) {
+    const arrow = await screen.findByRole('button', { name: /^Vota: comentari de bob/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect(screen.getByText('4 punts')).toBeTruthy()
+    const voted = await screen.findByRole('button', { name: /^Desvota: comentari de bob/ })
+    expect(callsTo(fetchMock, 'POST', `/comments/${id}/votes`)).toHaveLength(1)
+
+    await waitFor(() => expect(voted.disabled).toBe(false))
+    fireEvent.click(voted)
+
+    expect(screen.getByText('3 punts')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Vota: comentari de bob/ })).toBeTruthy()
+    expect(callsTo(fetchMock, 'DELETE', `/comments/${id}/votes`)).toHaveLength(1)
+  }
+
+  const voteRoutes = (id) => ({
+    [`POST /comments/${id}/votes`]: jsonResponse(200, { points: 4 }),
+    [`DELETE /comments/${id}/votes`]: jsonResponse(200, { points: 3 }),
+  })
+
+  it('votes and unvotes a comment of the list of recent comments (/comments)', async () => {
+    const fetchMock = fakeApi({ 'GET /comments': jsonResponse(200, [other()]), ...voteRoutes(20) })
+    renderAt('/comments', '/comments', <CommentsPage />)
+
+    await voteAndUnvote(fetchMock, 20)
+  })
+
+  it('does not show the arrow on the own comments of /comments', async () => {
+    fakeApi({ 'GET /comments': jsonResponse(200, [other({ user: { id: FIRST.userId, username: 'me' } })]) })
+    renderAt('/comments', '/comments', <CommentsPage />)
+
+    expect(await screen.findByText('comment of bob')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Vota/ })).toBeNull()
+  })
+
+  it('votes and unvotes a reply received in /threads', async () => {
+    const thread = comment({
+      id: 19,
+      body: 'my comment',
+      points: 9,
+      user: { id: FIRST.userId, username: 'me' },
+      replies: [other()],
+    })
+    const fetchMock = fakeApi({ [`GET /users/${FIRST.userId}/threads`]: jsonResponse(200, [thread]), ...voteRoutes(20) })
+    renderAt('/threads', '/threads', <ThreadsPage />)
+
+    await voteAndUnvote(fetchMock, 20)
+    // my own comment, the root of the thread, has no arrow
+    expect(screen.queryByRole('button', { name: /^Vota: comentari de me/ })).toBeNull()
+  })
+
+  it('votes and unvotes the comment, and a reply of its subtree, in /comments/:id', async () => {
+    const root = comment({ id: 18, body: 'root of bob', user: { id: 9, username: 'bob' }, points: 7, replies: [other()] })
+    const fetchMock = fakeApi({
+      'GET /comments/18': jsonResponse(200, root),
+      'POST /comments/18/votes': jsonResponse(200, { points: 8 }),
+      ...voteRoutes(20),
+    })
+    renderAt('/comments/18', '/comments/:id', <CommentPage />)
+
+    // the root comment
+    const rootArrow = await screen.findAllByRole('button', { name: /^Vota: comentari de bob/ })
+    expect(rootArrow).toHaveLength(2)
+    await waitFor(() => expect(rootArrow[0].disabled).toBe(false))
+    fireEvent.click(rootArrow[0])
+    expect(screen.getByText('8 punts')).toBeTruthy()
+    expect(callsTo(fetchMock, 'POST', '/comments/18/votes')).toHaveLength(1)
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /^Vota: comentari de bob/ })).toHaveLength(1))
+
+    // the reply (the arrow that is still "Vota")
+    const replyArrow = screen.getByRole('button', { name: /^Vota: comentari de bob/ })
+    await waitFor(() => expect(replyArrow.disabled).toBe(false))
+    fireEvent.click(replyArrow)
+    expect(screen.getByText('4 punts')).toBeTruthy()
+    expect(callsTo(fetchMock, 'POST', '/comments/20/votes')).toHaveLength(1)
+  })
+
+  it('shows as voted, in /comments/:id, the comments of /upvoted/comments', async () => {
+    fakeApi({
+      'GET /comments/20': jsonResponse(200, other()),
+      [`GET /users/${FIRST.userId}/upvoted/comments`]: jsonResponse(200, [other()]),
+    })
+    renderAt('/comments/20', '/comments/:id', <CommentPage />)
+
+    expect(await screen.findByRole('button', { name: /^Desvota: comentari de bob/ })).toBeTruthy()
   })
 })

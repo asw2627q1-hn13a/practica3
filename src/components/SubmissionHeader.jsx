@@ -35,7 +35,7 @@ export default function SubmissionHeader({ submission, actions }) {
       </h1>
       <p className="submission-detail__meta muted">
         <VoteButton vote={vote} />
-        {plural(vote.points, 'punt', 'punts')}
+        {typeof vote.points === 'number' && plural(vote.points, 'punt', 'punts')}
         {user && (
           <>
             {' per '}

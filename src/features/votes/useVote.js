@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { votes } from '../../api'
 import { VotesContext } from './votesContext.js'
 
@@ -30,6 +30,8 @@ export function useVote(kind, item) {
   const [override, setOverride] = useState(null) // { base, points }: shown until the item comes with new points
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
+  // Set at once (not on the next render, like `pending`) so that a second click in the same tick is ignored.
+  const inFlight = useRef(false)
 
   const ownerId = item.user?.id
   const isOwn = context != null && ownerId != null && String(ownerId) === String(context.userId)
@@ -46,7 +48,8 @@ export function useVote(kind, item) {
   const subject = kind === 'submission' ? item.title : `comentari de ${item.user?.username ?? 'un usuari'}`
 
   async function toggle() {
-    if (!available || pending || loading) return
+    if (!available || pending || loading || inFlight.current) return
+    inFlight.current = true
     const wasVoted = voted
     const previous = override
     const expected = (points ?? 0) + (wasVoted ? -1 : 1)
@@ -73,6 +76,7 @@ export function useVote(kind, item) {
       context.setVoted(kind, item.id, nowVoted)
       setError(caught)
     } finally {
+      inFlight.current = false
       setPending(false)
     }
   }
