@@ -340,12 +340,14 @@ src/
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
 │   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
+│   ├── ThreadsPage.jsx       # fils de l'usuari actiu (FE-15)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
+    ├── ThreadsPage.css       # llista de fils (FE-15)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
     ├── HideButton.css        # botó amaga/mostra (FE-18)
@@ -424,6 +426,11 @@ les respostes, a qualsevol profunditat). Tots dos fan servir `CommentForm`
 si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina torna a carregar la
 submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
 servirà per editar un comentari (FE-12).
+
+## Fils de l'usuari (FE-15)
+
+`/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
+Mostra cada comentari amb les respostes rebudes, i enllaça a la submission o al comentari pare.
 
 ## Editar el perfil (FE-21)
 

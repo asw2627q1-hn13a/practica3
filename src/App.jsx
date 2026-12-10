@@ -13,6 +13,7 @@ import HiddenPage from './features/privateLists/HiddenPage.jsx'
 import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -42,7 +43,7 @@ export default function App() {
           <Route path="comments" element={<PlaceholderPage title="comentaris" story="FE-14" />} />
           <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
           <Route path="comments/:id/edit" element={<PlaceholderPage title="edita el comentari" story="FE-12" />} />
-          <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
+          <Route path="threads" element={<ThreadsPage />} />
 
           <Route path="favorites" element={<PlaceholderPage title="preferits" story="FE-17" />} />
           <Route path="hidden" element={<HiddenPage />} />
