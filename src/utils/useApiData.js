@@ -8,10 +8,15 @@ import { useEffect, useState } from 'react'
  * `load` receives an AbortSignal: when the deps change (or the component goes
  * away) the previous request is cancelled, so an old answer never replaces a
  * newer one.
+ *
+ * `retry()` goes back to "loading" (the data disappears). `reload()` loads again
+ * in the background: the current data stays on screen until the new one arrives
+ * (useful after the user changes something, e.g. replies to a comment).
  */
 export function useApiData(load, deps) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const [attempt, setAttempt] = useState(0)
+  const [refresh, setRefresh] = useState(0)
   const [lastKey, setLastKey] = useState(null)
 
   // New deps or a retry: back to "loading" during render, not in the effect.
@@ -35,7 +40,11 @@ export function useApiData(load, deps) {
     return () => controller.abort()
     // `load` is a new function on every render; the deps say when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, refresh])
 
-  return { ...state, retry: () => setAttempt((n) => n + 1) }
+  return {
+    ...state,
+    retry: () => setAttempt((n) => n + 1),
+    reload: () => setRefresh((n) => n + 1),
+  }
 }

@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import '../styles/CommentPage.css'
 import { comments as commentsApi } from '../api'
 import CommentNode from '../components/CommentNode.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import FavoriteButton from '../components/FavoriteButton.jsx'
+import { useFavorites } from '../features/favorites/useFavorites.js'
 import { paths } from '../routes.js'
+import { useApiData } from '../utils/useApiData.js'
 
 /**
  * Comment detail page (FE-13): one comment with its whole subtree of replies.
@@ -12,64 +14,81 @@ import { paths } from '../routes.js'
  * the service layer: comments.getById returns the comment with nested `replies`
  * and, on the root, the `submission` it belongs to (id + title) for a back-link.
  *
- * State set only inside the async callbacks and the retry handler, so the effect
- * has no synchronous set-state (avoids the set-state-in-effect lint warning).
+ * Above the comment: link to its submission and, if it is a reply, to its parent
+ * comment. On every comment of the subtree (same as in the submission page):
+ * reply (FE-11), edit if the active user is the author (FE-12) and favorite
+ * (FE-17). After a reply or an edit the subtree is loaded again in the
+ * background, so it stays on screen meanwhile. Deleting is only done from the
+ * submission page.
+ *
+ * A 404 says the comment does not exist, without a retry button (retrying a
+ * missing comment is pointless); any other error can be retried.
  */
 export default function CommentPage() {
   const { id } = useParams()
-  // Result of the last finished request, tagged with the id it belongs to. While
-  // it does not match the current id (the route just changed) we are loading, so
-  // the previous comment is never shown. No synchronous set-state in the effect.
-  const [result, setResult] = useState(null) // { id, comment } | { id, error }
-  const [reloadKey, setReloadKey] = useState(0)
+  const { data: comment, error, loading, retry, reload } = useApiData(
+    (signal) => commentsApi.getById(id, { signal }),
+    [id],
+  )
+  // Called before any return: hooks must not depend on the loading state.
+  const commentFavs = useFavorites('comment')
 
-  useEffect(() => {
-    let active = true
-    const controller = new AbortController()
-
-    commentsApi
-      .getById(id, { signal: controller.signal })
-      .then((comment) => {
-        if (active) setResult({ id, comment })
-      })
-      .catch((error) => {
-        if (!active || error?.name === 'AbortError') return
-        setResult({ id, error })
-      })
-
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [id, reloadKey])
-
-  function retry() {
-    setResult(null)
-    setReloadKey((key) => key + 1)
+  async function addReply(commentId, body) {
+    await commentsApi.reply(commentId, body)
+    reload()
   }
 
-  const current = result?.id === id ? result : null
+  async function editComment(commentId, body) {
+    await commentsApi.update(commentId, body)
+    reload()
+  }
 
   let body
-  if (!current) {
+  if (loading) {
     body = (
       <p className="comment-page__state muted" role="status">
         Carregant…
       </p>
     )
-  } else if (current.error) {
-    body = <ErrorMessage error={current.error} onRetry={retry} />
+  } else if (error) {
+    body =
+      error.status === 404 ? (
+        <p className="comment-page__state muted">Aquest comentari no existeix.</p>
+      ) : (
+        <ErrorMessage error={error} onRetry={retry} />
+      )
   } else {
-    const { comment } = current
     body = (
       <>
-        {comment.submission && (
+        {(comment.submission || comment.parent_id != null) && (
           <p className="comment-page__context muted">
-            a <Link to={paths.submission(comment.submission.id)}>{comment.submission.title}</Link>
+            {comment.submission && (
+              <>
+                a <Link to={paths.submission(comment.submission.id)}>{comment.submission.title}</Link>
+              </>
+            )}
+            {comment.submission && comment.parent_id != null && ' · '}
+            {comment.parent_id != null && <Link to={paths.comment(comment.parent_id)}>pare</Link>}
           </p>
         )}
         <ul className="comment-list">
-          <CommentNode comment={comment} />
+          <CommentNode
+            comment={comment}
+            onReply={addReply}
+            onEdit={editComment}
+            renderActions={
+              commentFavs.status === 'ready'
+                ? (item) => (
+                    <FavoriteButton
+                      kind="comment"
+                      id={item.id}
+                      favorited={commentFavs.isFavorite(item.id)}
+                      onChange={(value) => commentFavs.setFavorite(item.id, value)}
+                    />
+                  )
+                : undefined
+            }
+          />
         </ul>
       </>
     )
@@ -77,7 +96,7 @@ export default function CommentPage() {
 
   return (
     <article className="comment-page">
-      <h1 className="page-title">comment</h1>
+      <h1 className="page-title">comentari</h1>
       {body}
     </article>
   )
