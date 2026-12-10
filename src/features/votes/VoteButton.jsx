@@ -10,7 +10,8 @@ import '../../styles/Votes.css'
 export function VoteButton({ vote }) {
   if (!vote.available) return vote.isOwn ? <span className="vote vote--own" aria-hidden="true" /> : null
 
-  const label = vote.voted ? 'Desvota' : 'Vota'
+  const action = vote.voted ? 'Desvota' : 'Vota'
+  const label = vote.subject ? `${action}: ${vote.subject}` : action
   return (
     <button
       type="button"
@@ -18,7 +19,7 @@ export function VoteButton({ vote }) {
       onClick={vote.toggle}
       disabled={vote.pending || vote.loading}
       aria-label={label}
-      title={label}
+      title={action}
     >
       <span aria-hidden="true">▲</span>
     </button>

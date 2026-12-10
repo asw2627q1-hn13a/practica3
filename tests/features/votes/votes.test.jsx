@@ -76,7 +76,7 @@ describe('Votes on submissions (FE-16)', () => {
     ])
 
     const rows = screen.getAllByRole('listitem')
-    expect(await within(rows[0]).findByRole('button', { name: 'Vota' })).toBeTruthy()
+    expect(await within(rows[0]).findByRole('button', { name: /^Vota\b/ })).toBeTruthy()
     expect(within(rows[1]).queryByRole('button')).toBeNull()
   })
 
@@ -84,12 +84,12 @@ describe('Votes on submissions (FE-16)', () => {
     const fetchMock = fakeApi({ 'POST /submissions/1/votes': jsonResponse(200, { points: 6 }) })
     renderList([submission({ points: 5 })])
 
-    const arrow = await screen.findByRole('button', { name: 'Vota' })
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
     await waitFor(() => expect(arrow.disabled).toBe(false)) // the votes of the user are loaded
     fireEvent.click(arrow)
 
     expect(screen.getByText(/6 punts/)).toBeTruthy()
-    expect(await screen.findByRole('button', { name: 'Desvota' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
     const [url, init] = callsTo(fetchMock, 'POST', '/submissions/1/votes')[0]
     expect(url).toMatch(/\/submissions\/1\/votes$/)
     expect(init.headers['X-API-KEY']).toBe(FIRST.apiKey)
@@ -102,11 +102,11 @@ describe('Votes on submissions (FE-16)', () => {
     })
     renderList([submission({ points: 6 })])
 
-    const arrow = await screen.findByRole('button', { name: 'Desvota' })
+    const arrow = await screen.findByRole('button', { name: /^Desvota\b/ })
     fireEvent.click(arrow)
 
     expect(screen.getByText(/5 punts/)).toBeTruthy()
-    expect(await screen.findByRole('button', { name: 'Vota' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Vota\b/ })).toBeTruthy()
     expect(callsTo(fetchMock, 'DELETE', '/submissions/1/votes')).toHaveLength(1)
   })
 
@@ -116,40 +116,99 @@ describe('Votes on submissions (FE-16)', () => {
     })
     renderList([submission({ points: 5 })])
 
-    const arrow = await screen.findByRole('button', { name: 'Vota' })
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
     await waitFor(() => expect(arrow.disabled).toBe(false))
     fireEvent.click(arrow)
 
     expect((await screen.findByRole('alert')).textContent).toBe('Cannot vote your own content')
     expect(screen.getByText(/5 punts/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Vota' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Vota\b/ })).toBeTruthy()
   })
 
   it('a 409 on a vote means it was already voted: the arrow shows it and the points do not change', async () => {
     fakeApi({ 'POST /submissions/1/votes': jsonResponse(409, { error: 'conflict', message: 'Already voted' }) })
     renderList([submission({ points: 5 })])
 
-    const arrow = await screen.findByRole('button', { name: 'Vota' })
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
     await waitFor(() => expect(arrow.disabled).toBe(false))
     fireEvent.click(arrow)
 
     expect((await screen.findByRole('alert')).textContent).toBe('Already voted')
     expect(screen.getByText(/5 punts/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Desvota' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
   })
 
-  it('keeps working (and answering 409 on a repeated vote) when the list of votes cannot be loaded', async () => {
+  it('keeps working when the list of votes cannot be loaded', async () => {
     fakeApi({
       'GET /users/1/upvoted/submissions': jsonResponse(500, { message: 'Boom' }),
       'POST /submissions/1/votes': jsonResponse(200, { points: 6 }),
     })
     renderList([submission()])
 
-    const arrow = await screen.findByRole('button', { name: 'Vota' })
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
     await waitFor(() => expect(arrow.disabled).toBe(false))
     fireEvent.click(arrow)
 
-    expect(await screen.findByRole('button', { name: 'Desvota' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+  })
+
+  it('answers a repeated vote with a 409 when the list of votes could not be loaded: the arrow shows it is voted', async () => {
+    fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(500, { message: 'Boom' }),
+      'POST /submissions/1/votes': jsonResponse(409, { error: 'conflict', message: 'Already voted' }),
+    })
+    renderList([submission({ points: 5 })])
+
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Already voted')
+    expect(screen.getByText(/5 punts/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+  })
+
+  it.each([
+    [404, 'Vote not found'],
+    [409, 'Not voted'],
+  ])('a %i on an unvote means it was not voted: the arrow goes back to "Vota" and the points do not change', async (status, message) => {
+    const fetchMock = fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, [submission({ points: 6 })]),
+      'DELETE /submissions/1/votes': jsonResponse(status, { error: 'error', message }),
+    })
+    renderList([submission({ points: 6 })])
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Desvota\b/ }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message)
+    expect(screen.getByText(/6 punts/)).toBeTruthy()
+    const arrow = screen.getByRole('button', { name: /^Vota\b/ })
+    expect(callsTo(fetchMock, 'DELETE', '/submissions/1/votes')).toHaveLength(1)
+
+    // it can be voted again without reloading the page
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+  })
+
+  it('keeps the arrow as "Desvota" when an unvote fails for another reason (e.g. a 500)', async () => {
+    fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, [submission({ points: 6 })]),
+      'DELETE /submissions/1/votes': jsonResponse(500, { error: 'server_error', message: 'Boom' }),
+    })
+    renderList([submission({ points: 6 })])
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Desvota\b/ }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Boom')
+    expect(screen.getByText(/6 punts/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+  })
+
+  it('names each arrow after its item, for screen readers', async () => {
+    fakeApi({ 'GET /users/1/upvoted/submissions': jsonResponse(200, [submission({ id: 2, title: 'Second one' })]) })
+    renderList([submission({ id: 1, title: 'First one' }), submission({ id: 2, title: 'Second one' })])
+
+    expect(await screen.findByRole('button', { name: 'Vota: First one' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Desvota: Second one' })).toBeTruthy()
   })
 
   it('loads the votes again, and shows the arrows of the new user, when the active user changes', async () => {
@@ -159,12 +218,12 @@ describe('Votes on submissions (FE-16)', () => {
     })
     renderList([submission(), submission({ id: 2, title: 'By second', user: { id: SECOND.userId, username: 'second' } })])
 
-    expect(await screen.findAllByRole('button', { name: 'Desvota' })).toHaveLength(1)
+    expect(await screen.findAllByRole('button', { name: /^Desvota\b/ })).toHaveLength(1)
 
     act(() => setActiveApiKey(SECOND.apiKey))
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Desvota' })).toBeNull())
-    expect(await screen.findAllByRole('button', { name: 'Vota' })).toHaveLength(1) // not its own submission
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Desvota\b/ })).toBeNull())
+    expect(await screen.findAllByRole('button', { name: /^Vota\b/ })).toHaveLength(1) // not its own submission
     expect(callsTo(fetchMock, 'GET', '/users/4/upvoted/submissions')).toHaveLength(1)
   })
 
@@ -219,7 +278,8 @@ describe('Votes on comments (FE-16)', () => {
 
     expect(await screen.findByText('3 punts')).toBeTruthy()
     expect(screen.getByText('1 punt')).toBeTruthy()
-    expect(await screen.findAllByRole('button', { name: 'Vota' })).toHaveLength(1)
+    expect(await screen.findAllByRole('button', { name: /^Vota\b/ })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Vota: comentari de bob' })).toBeTruthy()
   })
 
   it('votes a comment and shows its new points', async () => {
@@ -229,12 +289,12 @@ describe('Votes on comments (FE-16)', () => {
     })
     renderDetail()
 
-    const arrow = await screen.findByRole('button', { name: 'Vota' })
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
     await waitFor(() => expect(arrow.disabled).toBe(false))
     fireEvent.click(arrow)
 
     expect(screen.getByText('4 punts')).toBeTruthy()
-    expect(await screen.findByRole('button', { name: 'Desvota' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
     expect(callsTo(fetchMock, 'POST', '/comments/10/votes')).toHaveLength(1)
   })
 
@@ -245,6 +305,6 @@ describe('Votes on comments (FE-16)', () => {
     })
     renderDetail()
 
-    expect(await screen.findByRole('button', { name: 'Desvota' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
   })
 })
