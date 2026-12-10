@@ -40,6 +40,7 @@ describe('SubmissionsPage', () => {
     renderPage()
 
     expect(await screen.findByText('Hello world')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'alice' }).getAttribute('href')).toBe('/users/2')
     expect(callOf(fetchMock, 0)[0]).toContain('list=news')
   })
 
