@@ -492,7 +492,17 @@ respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pà
 la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
 la resta d'usuaris només hi veuen "respon".
 
-<<<<<<< HEAD
+## Comentari amb el seu subarbre (FE-13)
+
+`/comments/:id` (`src/pages/CommentPage.jsx`) carrega `GET /comments/{id}` amb `useApiData` i mostra
+el comentari i totes les respostes amb `CommentNode`, l'arbre compartit de FE-08. A sobre hi ha
+l'enllaç a la submission i, si és una resposta, l'enllaç `pare` al comentari pare. A cada comentari
+es pot **respondre** (FE-11), **editar** si l'usuari actiu n'és l'autor (FE-12) i **afegir o treure
+de preferits** (FE-17), com a la pàgina de la submission; esborrar només es fa des d'allà. Després de
+respondre o editar, el subarbre es torna a carregar sense passar per "Carregant…" (`reload()` de
+`useApiData`); si aquesta recàrrega falla, l'arbre es manté i l'error surt a sobre amb "Torna-ho a
+provar". Un comentari que no existeix (404) mostra "Aquest comentari no existeix." sense botó.
+
 ## Votar i desvotar (FE-16)
 
 Les submissions i els comments d'**altres usuaris** tenen una fletxa de vot (▲); els propis no.
@@ -509,18 +519,10 @@ Els comments mostren ara també els seus punts.
   `src/config/users.js`). Només ho fa quan hi ha alguna fletxa a la pantalla, es manté en canviar de pàgina i
   es torna a carregar en canviar d'usuari al selector o en recarregar.
 - Sense usuari conegut al selector no es mostra cap fletxa.
-=======
-## Comentari amb el seu subarbre (FE-13)
-
-`/comments/:id` (`src/pages/CommentPage.jsx`) carrega `GET /comments/{id}` amb `useApiData` i mostra
-el comentari i totes les respostes amb `CommentNode`, l'arbre compartit de FE-08. A sobre hi ha
-l'enllaç a la submission i, si és una resposta, l'enllaç `pare` al comentari pare. A cada comentari
-es pot **respondre** (FE-11), **editar** si l'usuari actiu n'és l'autor (FE-12) i **afegir o treure
-de preferits** (FE-17), com a la pàgina de la submission; esborrar només es fa des d'allà. Després de
-respondre o editar, el subarbre es torna a carregar sense passar per "Carregant…" (`reload()` de
-`useApiData`); si aquesta recàrrega falla, l'arbre es manté i l'error surt a sobre amb "Torna-ho a
-provar". Un comentari que no existeix (404) mostra "Aquest comentari no existeix." sense botó.
->>>>>>> origin/develop
+- **Doble clic:** `useVote` ignora un segon clic mentre n'hi ha una petició en curs (un `useRef` que
+  s'activa de manera síncrona), així que només surt un `POST`/`DELETE` i els punts pugen un sol cop.
+- **Pàgines amb comments:** `/comments` (`CommentItem`), `/threads` i `/comments/:id` (`CommentNode`) tenen
+  la fletxa i els punts dels comments d'altres usuaris, igual que la pàgina de la submission.
 
 ## Fils de l'usuari (FE-15)
 

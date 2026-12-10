@@ -44,15 +44,9 @@ export default function App() {
             <Route path="submissions/:id" element={<SubmissionDetailPage />} />
             <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
-<<<<<<< HEAD
             <Route path="comments" element={<CommentsPage />} />
-            <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
+            <Route path="comments/:id" element={<CommentPage />} />
             <Route path="threads" element={<ThreadsPage />} />
-=======
-          <Route path="comments" element={<CommentsPage />} />
-          <Route path="comments/:id" element={<CommentPage />} />
-          <Route path="threads" element={<ThreadsPage />} />
->>>>>>> origin/develop
 
             <Route path="favorites" element={<FavoritesPage />} />
             <Route path="hidden" element={<HiddenPage />} />
