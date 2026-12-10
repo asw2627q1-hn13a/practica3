@@ -16,3 +16,9 @@
   color: var(--hn-muted);
   cursor: default;
 }
+
+/* Error of a failed hide/show: a short inline text, not a box (see HideButton.jsx). */
+.hide-button__error {
+  margin-left: 0.35rem;
+  color: #7a1f1b;
+}

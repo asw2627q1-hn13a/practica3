@@ -69,6 +69,22 @@ describe('HideButton (FE-18)', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('shows the error inline (a span, valid inside the meta <p>), not as a block box', async () => {
+    mockFetch(jsonResponse(401, { error: 'unauthorized', message: 'Invalid api-key' }))
+    render(
+      <p>
+        <HideButton submissionId={7} onChange={() => {}} />
+      </p>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'amaga' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.tagName).toBe('SPAN')
+    expect(alert.className).toBe('hide-button__error')
+    expect(alert.closest('p')).not.toBeNull()
+  })
+
   it('shows the error on 500 and does not tell the parent anything', async () => {
     mockFetch(jsonResponse(500, { error: 'internal_server_error', message: 'Boom' }))
     const onChange = vi.fn()
