@@ -158,10 +158,27 @@ describe('ProfilePage (FE-19)', () => {
     expect(screen.getByTestId('url').textContent).toBe('/users/2?activity=comments')
     const item = within(body.closest('li'))
     expect(item.getByRole('link', { name: 'Surt Rails 8' }).getAttribute('href')).toBe('/submissions/10')
+    expect(item.getByRole('link', { name: 'pare' }).getAttribute('href')).toBe('/submissions/10')
     expect(item.getByText((_, element) => element?.tagName === 'TIME').closest('a').getAttribute('href')).toBe(
       '/comments/30',
     )
     expect(requestedPaths(fetchMock)).toContain('/users/2/comments')
+  })
+
+  it('links a favorite reply to its parent comment', async () => {
+    fakeApi({
+      '/users/2': [200, alice],
+      '/users/2/favorites/comments': [
+        200,
+        [{ ...comment, id: 31, parent_id: 29 }],
+      ],
+    })
+    renderProfile('/users/2?activity=favorite-comments')
+
+    const body = await screen.findByText('Bona versió')
+    expect(within(body.closest('li')).getByRole('link', { name: 'pare' }).getAttribute('href')).toBe(
+      '/comments/29',
+    )
   })
 
   it.each([

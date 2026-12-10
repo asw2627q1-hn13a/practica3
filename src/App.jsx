@@ -15,6 +15,7 @@ import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
 import { VotesProvider } from './features/votes/VotesProvider.jsx'
+import CommentsPage from './pages/CommentsPage.jsx'
 
 /**
  * Routes of the application (FE-04). All of them share the Layout (top bar).
@@ -42,7 +43,7 @@ export default function App() {
             <Route path="submissions/:id" element={<SubmissionDetailPage />} />
             <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
-            <Route path="comments" element={<PlaceholderPage title="comentaris" story="FE-14" />} />
+            <Route path="comments" element={<CommentsPage />} />
             <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
             <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
 
