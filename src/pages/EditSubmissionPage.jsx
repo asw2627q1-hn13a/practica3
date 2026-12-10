@@ -66,7 +66,7 @@ export default function EditSubmissionPage() {
     return (
       <section className="submit-page">
         <h1 className="page-title">edita la submission</h1>
-        <p role="alert">Només pots editar les teves submissions.</p>
+        <p>Només pots editar les teves submissions.</p>
         <Link to={paths.submission(submission.id)}>Torna a la submission</Link>
       </section>
     )
