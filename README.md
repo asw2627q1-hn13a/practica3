@@ -360,6 +360,18 @@ tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Te
 Convencions: cada component nou va a `src/components/` (o a `src/pages/` si és una pàgina),
 el seu CSS a `src/styles/` i el seu test a `tests/components/`.
 
+## Editar i esborrar la pròpia submission (FE-10)
+
+A la pàgina d'una submission, el seu autor veu **edita | esborra**. "edita" obre
+`/submissions/:id/edit` (`src/pages/EditSubmissionPage.jsx`), amb el mateix formulari que `/submit`
+(`SubmissionForm`) omplert amb el títol, la url i el text; "desa" envia els canvis i torna a la
+submission. "esborra" demana confirmació (també s'esborren els comentaris) i porta a `/newest`.
+
+Per saber si l'usuari actiu és l'autor, `useIsActiveUser` (`src/utils/useIsActiveUser.js`) compara
+l'id de l'autor amb l'`userId` de l'usuari triat al selector (`src/config/users.js`, el mateix que fa
+servir FE-20), sense cap petició a l'API. Si no ho és, no es mostren les accions i la pàgina d'edició
+diu que només pots editar les teves submissions.
+
 ## Layout i navegació (FE-04)
 
 Totes les pàgines es mostren dins de `Layout`: la barra taronja de Hacker News (logo, *new |

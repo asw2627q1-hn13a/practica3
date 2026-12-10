@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
+import SubmissionOwnerActions from './SubmissionOwnerActions.jsx'
 
 const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plural}`)
 
@@ -8,6 +9,7 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
  * Header of the submission detail page (FE-08): title, metadata and, for ask/text
  * submissions, the body text. A `url` submission's title links out; otherwise it
  * is plain text (we are already on its page). The author links to its profile.
+ * Its author also sees "edita | esborra" (FE-10).
  *
  * An optional `actions` node (FE-18) is shown at the end of the meta line.
  *
@@ -45,6 +47,7 @@ export default function SubmissionHeader({ submission, actions }) {
         {actions && <>{' · '}{actions}</>}
       </p>
       {text && <div className="submission-detail__text">{text}</div>}
+      <SubmissionOwnerActions submission={submission} />
     </header>
   )
 }

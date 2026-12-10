@@ -4,6 +4,7 @@ import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
 import SubmissionsPage from './pages/SubmissionsPage.jsx'
 import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
+import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -36,7 +37,7 @@ export default function App() {
 
           <Route path="submit" element={<SubmitPage />} />
           <Route path="submissions/:id" element={<SubmissionDetailPage />} />
-          <Route path="submissions/:id/edit" element={<PlaceholderPage title="edita la submission" story="FE-10" />} />
+          <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
           <Route path="comments" element={<PlaceholderPage title="comentaris" story="FE-14" />} />
           <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
