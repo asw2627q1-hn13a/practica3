@@ -3,8 +3,8 @@ import { getActiveApiKey, onActiveApiKeyChange } from '../../api'
 import { findUserByApiKey } from '../../config/users.js'
 
 /**
- * Loads one private listing of the active user (FE-20): hidden submissions,
- * upvoted submissions or upvoted comments.
+ * Loads one user-scoped listing for the active user (FE-15 threads or FE-20
+ * hidden submissions, upvoted submissions or upvoted comments).
  *
  * The API paths contain the NUMERIC id of the user (/users/{id}/hidden), which
  * is not the api-key, so it is taken from the hardcoded users (config/users.js).
@@ -12,8 +12,8 @@ import { findUserByApiKey } from '../../config/users.js'
  * when `retry()` is called.
  *
  * @param {(userId: number, options: {signal: AbortSignal}) => Promise<object[]>} fetchList
- *   one of users.listHidden / listUpvotedSubmissions / listUpvotedComments. It must be a
- *   stable reference (a module-level function), not one created on every render.
+ *   one of users.listThreads / listHidden / listUpvotedSubmissions /
+ *   listUpvotedComments. It must be a stable reference, not one created per render.
  * `remove(id)` takes one item out of the listing shown now, without fetching
  * again (used when a submission is shown again from /hidden, FE-18).
  *

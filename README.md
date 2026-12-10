@@ -386,6 +386,7 @@ src/
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
 │   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
+│   ├── ThreadsPage.jsx       # fils de l'usuari actiu (FE-15)
 │   ├── CommentsPage.jsx      # llista de comentaris recents (FE-14)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
@@ -393,6 +394,7 @@ src/
     ├── index.css             # estils globals i colors de HN (variables --hn-*)
     ├── Layout.css            # barra superior i disseny responsive
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
+    ├── ThreadsPage.css       # llista de fils (FE-15)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
     ├── HideButton.css        # botó amaga/mostra (FE-18)
@@ -480,6 +482,11 @@ A l'arbre de comentaris, l'autor d'un comentari hi veu **respon | edita | esborr
 respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pàgina torna a carregar
 la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
 la resta d'usuaris només hi veuen "respon".
+
+## Fils de l'usuari (FE-15)
+
+`/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
+Mostra cada comentari amb les respostes rebudes, i enllaça a la submission o al comentari pare.
 
 ## Comentaris recents (FE-14)
 
