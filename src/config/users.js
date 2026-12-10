@@ -22,9 +22,9 @@
 // user's real nickname, but it is clearer if it does.
 
 export const USERS = [
-  { id: 'user-1', userId: 1, label: 'Usuari 1', apiKey: 'PLACEHOLDER-API-KEY-1' },
-  { id: 'user-2', userId: 2, label: 'Usuari 2', apiKey: 'PLACEHOLDER-API-KEY-2' },
-  { id: 'user-3', userId: 3, label: 'Usuari 3', apiKey: 'PLACEHOLDER-API-KEY-3' },
+  { id: 'user-1', userId: 11, label: 'Usuari 1', apiKey: 'SQBBAdUpXzLweChCV5ugnt8y' },
+  { id: 'user-2', userId: 12, label: 'Usuari 2', apiKey: 've4SALnzXoJkAtZ5J4dXCkHc' },
+  { id: 'user-3', userId: 13, label: 'Usuari 3', apiKey: 'nUMBTd337CuKpJ2ZGGALjfHz' },
 ]
 
 /** User selected by default on first load, when nobody has been chosen yet. */
