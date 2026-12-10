@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import ActiveUserLink from './components/ActiveUserLink.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import UserSelector from './components/UserSelector.jsx'
 import Layout from './components/Layout.jsx'
@@ -31,7 +32,7 @@ export default function App() {
       </header>
 
       <Routes>
-        <Route element={<Layout />}>
+        <Route element={<Layout userArea={<ActiveUserLink />} />}>
           <Route index element={<SubmissionsPage list="news" />} />
           <Route path="news" element={<SubmissionsPage list="news" />} />
           <Route path="newest" element={<SubmissionsPage list="newest" />} />

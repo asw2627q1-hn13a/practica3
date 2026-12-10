@@ -3,7 +3,8 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, vi } from 'vitest'
 import App from '@/App.jsx'
 import Layout from '@/components/Layout.jsx'
-import { jsonResponse, mockFetch } from '../helpers.js'
+import { DEFAULT_USER, USERS } from '@/config/users.js'
+import { jsonResponse, mockFetch, mockFetchByUrl } from '../helpers.js'
 
 /** Renders the whole application at the given URL. */
 function renderAt(url) {
@@ -24,13 +25,45 @@ function CurrentUrl() {
 // The listing routes (/, /newest, /ask) render the real submissions page (FE-06),
 // which fetches its list: answer with an empty one.
 beforeEach(() => {
-  mockFetch(jsonResponse(200, []))
+  mockFetchByUrl((url) => {
+    const userPath = new URL(url).pathname.match(/\/users\/(\d+)$/)
+    if (userPath) {
+      const userId = Number(userPath[1])
+      return jsonResponse(200, {
+        id: userId,
+        username: userId === DEFAULT_USER.userId ? 'active-handle' : `user-${userId}`,
+      })
+    }
+    return jsonResponse(200, [])
+  })
 })
 
 const nav = () => screen.getByRole('navigation', { name: 'Principal' })
 const currentUrl = () => screen.getByTestId('url').textContent
 
 describe('Layout (FE-04)', () => {
+  it('links the active username to their profile and keeps the selector separate', async () => {
+    renderAt('/')
+
+    const profileLink = await screen.findByRole('link', { name: 'active-handle' })
+    expect(profileLink.getAttribute('href')).toBe(`/users/${DEFAULT_USER.userId}`)
+    expect(screen.getByRole('combobox', { name: 'Usuari' })).toBeTruthy()
+    expect(profileLink.closest('.hn-header__user')).toBeTruthy()
+  })
+
+  it('updates the profile link when the active user changes', async () => {
+    renderAt('/')
+    await screen.findByRole('link', { name: 'active-handle' })
+
+    const otherUser = USERS[1]
+    fireEvent.change(screen.getByRole('combobox', { name: 'Usuari' }), {
+      target: { value: otherUser.id },
+    })
+
+    const profileLink = await screen.findByRole('link', { name: `user-${otherUser.userId}` })
+    expect(profileLink.getAttribute('href')).toBe(`/users/${otherUser.userId}`)
+  })
+
   it('shows the top bar with the HN navigation links in order', () => {
     renderAt('/')
 

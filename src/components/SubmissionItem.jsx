@@ -41,7 +41,14 @@ export default function SubmissionItem({ submission, rank, actions }) {
         <p className="submission__meta">
           <span className="submission__points">{plural(points, 'punt', 'punts')}</span>
           {' per '}
-          <span className="submission__author">{user?.username}</span>
+          {user?.username &&
+            (user.id != null ? (
+              <Link className="submission__author" to={paths.user(user.id)}>
+                {user.username}
+              </Link>
+            ) : (
+              <span className="submission__author">{user.username}</span>
+            ))}
           {' '}
           <time className="submission__time" dateTime={created_at}>
             {relativeTime(created_at)}
