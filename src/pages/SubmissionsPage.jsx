@@ -47,8 +47,10 @@ export default function SubmissionsPage({ list = 'news' }) {
   }
 
   // Hiding a submission takes it out of this listing (FE-18), without fetching again.
+  // Guarded like usePrivateList.remove: `r` is null while a retry is loading, and
+  // an error result has no items.
   function removeItem(id) {
-    setResult((r) => ({ ...r, items: r.items.filter((i) => i.id !== id) }))
+    setResult((r) => (r && r.items ? { ...r, items: r.items.filter((i) => i.id !== id) } : r))
   }
 
   const current = result?.list === list ? result : null
