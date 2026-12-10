@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { paths } from '../../routes.js'
 import { relativeTime } from '../../utils/relativeTime.js'
+import { useVote } from '../votes/useVote.js'
+import { VoteButton, VoteError } from '../votes/VoteButton.jsx'
 
 /**
  * One comment of a flat listing (FE-20 upvoted comments): who wrote it, when,
@@ -8,11 +10,14 @@ import { relativeTime } from '../../utils/relativeTime.js'
  */
 export default function CommentRow({ comment }) {
   const { id, body, user, submission, created_at: createdAt } = comment
+  const vote = useVote('comment', comment)
 
   return (
     <li className="comment-row">
       <p className="comment-row__meta">
+        <VoteButton vote={vote} />
         <Link to={paths.user(user.id)}>{user.username}</Link>{' '}
+        {typeof vote.points === 'number' && `${vote.points === 1 ? '1 punt' : `${vote.points} punts`} `}
         <Link to={paths.comment(id)}>
           <time dateTime={createdAt}>{relativeTime(createdAt)}</time>
         </Link>
@@ -23,6 +28,7 @@ export default function CommentRow({ comment }) {
           </>
         )}
       </p>
+      <VoteError vote={vote} />
       <p className="comment-row__body">{body}</p>
     </li>
   )

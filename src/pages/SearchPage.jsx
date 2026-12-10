@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import '../styles/SearchPage.css'
 import { submissions as submissionsApi } from '../api'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import { useVote } from '../features/votes/useVote.js'
+import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
@@ -10,12 +12,14 @@ const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
 
 /** One matching submission in the results list (HN-style: title + subtext). */
 function SearchResult({ submission }) {
-  const { id, title, url, domain, submission_type, points, comments_count, user, created_at } = submission
+  const { id, title, url, domain, submission_type, comments_count, user, created_at } = submission
+  const vote = useVote('submission', submission)
   const isExternal = submission_type === 'url' && Boolean(url)
 
   return (
     <li className="search-result">
       <p className="search-result__title">
+        <VoteButton vote={vote} />
         {isExternal ? (
           <a href={url} target="_blank" rel="noreferrer noopener">
             {title}
@@ -26,13 +30,14 @@ function SearchResult({ submission }) {
         {domain && <span className="search-result__domain"> ({domain})</span>}
       </p>
       <p className="search-result__meta">
-        {plural(points, 'punt', 'punts')} per {user?.username}{' '}
+        {plural(vote.points, 'punt', 'punts')} per {user?.username}{' '}
         <time dateTime={created_at}>{relativeTime(created_at)}</time>
         {' · '}
         <Link to={paths.submission(id)}>
           {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
         </Link>
       </p>
+      <VoteError vote={vote} />
     </li>
   )
 }

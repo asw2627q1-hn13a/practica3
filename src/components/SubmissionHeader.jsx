@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { useVote } from '../features/votes/useVote.js'
+import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
@@ -12,7 +14,8 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
  * @param {{submission: object}} props
  */
 export default function SubmissionHeader({ submission }) {
-  const { title, url, domain, submission_type, text, points, comments_count, user, created_at } = submission
+  const { title, url, domain, submission_type, text, comments_count, user, created_at } = submission
+  const vote = useVote('submission', submission)
   const isExternal = submission_type === 'url' && Boolean(url)
 
   return (
@@ -28,7 +31,8 @@ export default function SubmissionHeader({ submission }) {
         {domain && <span className="submission-detail__domain"> ({domain})</span>}
       </h1>
       <p className="submission-detail__meta muted">
-        {plural(points, 'punt', 'punts')}
+        <VoteButton vote={vote} />
+        {plural(vote.points, 'punt', 'punts')}
         {user && (
           <>
             {' per '}
@@ -41,6 +45,7 @@ export default function SubmissionHeader({ submission }) {
         {' · '}
         {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
       </p>
+      <VoteError vote={vote} />
       {text && <div className="submission-detail__text">{text}</div>}
     </header>
   )

@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { useVote } from '../features/votes/useVote.js'
+import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
@@ -12,11 +14,14 @@ import { relativeTime } from '../utils/relativeTime.js'
  */
 export default function CommentItem({ comment }) {
   const { id, body, user, submission, created_at } = comment
+  const vote = useVote('comment', comment)
 
   return (
     <li className="comment-item">
       <p className="comment-item__meta muted">
+        <VoteButton vote={vote} />
         {user && <Link to={paths.user(user.id)}>{user.username}</Link>}{' '}
+        {typeof vote.points === 'number' && `${vote.points === 1 ? '1 punt' : `${vote.points} punts`} `}
         <Link to={paths.comment(id)}>
           <time dateTime={created_at}>{relativeTime(created_at)}</time>
         </Link>
@@ -27,6 +32,7 @@ export default function CommentItem({ comment }) {
           </>
         )}
       </p>
+      <VoteError vote={vote} />
       <div className="comment-item__body">{body}</div>
     </li>
   )

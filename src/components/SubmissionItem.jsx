@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { useVote } from '../features/votes/useVote.js'
+import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { relativeTime } from '../utils/relativeTime.js'
 
@@ -11,10 +13,14 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
  * links to its own detail page (FE-08). The comments count always links to the
  * detail page.
  *
+ * FE-16: other users' submissions have a vote arrow (see useVote); the points shown
+ * are the ones after voting.
+ *
  * @param {{submission: object, rank?: number}} props
  */
 export default function SubmissionItem({ submission, rank }) {
-  const { id, title, url, domain, submission_type, points, comments_count, user, created_at } = submission
+  const { id, title, url, domain, submission_type, comments_count, user, created_at } = submission
+  const vote = useVote('submission', submission)
 
   const detailHref = paths.submission(id)
   const isExternal = submission_type === 'url' && Boolean(url)
@@ -22,6 +28,7 @@ export default function SubmissionItem({ submission, rank }) {
   return (
     <li className="submission">
       {rank != null && <span className="submission__rank">{rank}.</span>}
+      <VoteButton vote={vote} />
       <div className="submission__main">
         <p className="submission__title">
           {isExternal ? (
@@ -36,7 +43,7 @@ export default function SubmissionItem({ submission, rank }) {
           {domain && <span className="submission__domain"> ({domain})</span>}
         </p>
         <p className="submission__meta">
-          <span className="submission__points">{plural(points, 'punt', 'punts')}</span>
+          <span className="submission__points">{plural(vote.points, 'punt', 'punts')}</span>
           {' per '}
           <span className="submission__author">{user?.username}</span>
           {' '}
@@ -48,6 +55,7 @@ export default function SubmissionItem({ submission, rank }) {
             {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
           </Link>
         </p>
+        <VoteError vote={vote} />
       </div>
     </li>
   )
