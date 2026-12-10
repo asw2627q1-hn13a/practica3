@@ -7,6 +7,8 @@ import { USERS } from '@/config/users.js'
 import { VotesProvider } from '@/features/votes/VotesProvider.jsx'
 import CommentPage from '@/pages/CommentPage.jsx'
 import CommentsPage from '@/pages/CommentsPage.jsx'
+import UpvotedPage from '@/features/privateLists/UpvotedPage.jsx'
+import SearchPage from '@/pages/SearchPage.jsx'
 import SubmissionDetailPage from '@/pages/SubmissionDetailPage.jsx'
 import ThreadsPage from '@/pages/ThreadsPage.jsx'
 import { jsonResponse } from '../../helpers.js'
@@ -47,7 +49,7 @@ function fakeApi(routes = {}) {
     const key = `${init.method} ${pathname.replace(/^.*\/api\/v1/, '')}`
     const answer =
       routes[key] ?? (/\/upvoted\//.test(pathname) ? jsonResponse(200, []) : jsonResponse(404, { error: 'not_found', message: key }))
-    return (typeof answer === 'function' ? answer() : answer).clone()
+    return (await (typeof answer === 'function' ? answer() : answer)).clone()
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -471,5 +473,148 @@ describe('Votes on comments in threads, comments and comment pages (FE-16)', () 
     renderAt('/comments/20', '/comments/:id', <CommentPage />)
 
     expect(await screen.findByRole('button', { name: /^Desvota: comentari de bob/ })).toBeTruthy()
+  })
+})
+
+describe('Unvoting in /upvoted (FE-16)', () => {
+  const renderUpvoted = () =>
+    render(
+      <MemoryRouter initialEntries={['/upvoted']}>
+        <VotesProvider>
+          <UpvotedPage />
+        </VotesProvider>
+      </MemoryRouter>,
+    )
+
+  it('takes the submission out of the list once the unvote is accepted', async () => {
+    const fetchMock = fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, [submission(), submission({ id: 2, title: 'Other one' })]),
+      'DELETE /submissions/1/votes': jsonResponse(200, { points: 4 }),
+    })
+    renderUpvoted()
+
+    const arrow = await screen.findByRole('button', { name: 'Desvota: Sample submission' })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    await waitFor(() => expect(screen.queryByText('Sample submission')).toBeNull())
+    expect(screen.getByText('Other one')).toBeTruthy()
+    expect(callsTo(fetchMock, 'DELETE', '/submissions/1/votes')).toHaveLength(1)
+  })
+
+  it('shows the empty message when the last submission is unvoted', async () => {
+    fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, [submission()]),
+      'DELETE /submissions/1/votes': jsonResponse(200, { points: 4 }),
+    })
+    renderUpvoted()
+
+    const arrow = await screen.findByRole('button', { name: /^Desvota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect(await screen.findByText('No has votat cap submission.')).toBeTruthy()
+  })
+
+  it('takes the comment out of the list once the unvote is accepted', async () => {
+    fakeApi({
+      'GET /users/1/upvoted/comments': jsonResponse(200, [comment({ submission: { id: 1, title: 'S' } })]),
+      'DELETE /comments/10/votes': jsonResponse(200, { points: 2 }),
+    })
+    renderUpvoted()
+
+    const arrow = await screen.findByRole('button', { name: /^Desvota: comentari de bob/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect(await screen.findByText('No has votat cap comentari.')).toBeTruthy()
+  })
+
+  it('keeps the row, with the message, when the unvote is refused', async () => {
+    fakeApi({
+      'GET /users/1/upvoted/submissions': jsonResponse(200, [submission()]),
+      'DELETE /submissions/1/votes': jsonResponse(500, { error: 'server_error', message: 'Boom' }),
+    })
+    renderUpvoted()
+
+    const arrow = await screen.findByRole('button', { name: /^Desvota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Boom')
+    expect(screen.getByText('Sample submission')).toBeTruthy()
+  })
+})
+
+describe('Changing the active user while a vote is shown (FE-16)', () => {
+  it('does not show to the new user the error of the previous one', async () => {
+    fakeApi({ 'POST /submissions/1/votes': jsonResponse(500, { error: 'server_error', message: 'Boom' }) })
+    renderList([submission()])
+
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+    expect((await screen.findByRole('alert')).textContent).toBe('Boom')
+
+    act(() => setActiveApiKey(SECOND.apiKey))
+
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
+  it('does not leave the arrow blocked for the new user while the request of the previous one is running', async () => {
+    let finish
+    const slow = new Promise((resolve) => {
+      finish = resolve
+    })
+    const fetchMock = fakeApi({
+      'POST /submissions/1/votes': () => slow,
+    })
+    renderList([submission({ points: 5 })])
+
+    const arrow = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(arrow.disabled).toBe(false))
+    fireEvent.click(arrow)
+    await waitFor(() => expect(callsTo(fetchMock, 'POST', '/submissions/1/votes')).toHaveLength(1))
+
+    act(() => setActiveApiKey(SECOND.apiKey))
+
+    const next = await screen.findByRole('button', { name: /^Vota\b/ })
+    await waitFor(() => expect(next.disabled).toBe(false))
+    expect(screen.getByText(/5 punts/)).toBeTruthy() // not the optimistic +1 of the previous user
+
+    // The new user can vote at once: the request of the previous one does not hold the guard.
+    fireEvent.click(next)
+    await waitFor(() => expect(callsTo(fetchMock, 'POST', '/submissions/1/votes')).toHaveLength(2))
+
+    // The answer of the first user arrives late: it changes nothing for the new one.
+    await act(async () => finish(jsonResponse(200, { points: 6 })))
+    expect(screen.getByRole('button', { name: /^Desvota\b/ })).toBeTruthy()
+  })
+})
+
+describe('Listings without points (FE-16)', () => {
+  it('does not show "undefined punts" in a listing nor in the search results', async () => {
+    const { points: _points, ...withoutPoints } = submission()
+    fakeApi({ 'GET /submissions': jsonResponse(200, [withoutPoints]) })
+    renderList([withoutPoints])
+    expect(await screen.findByText('Sample submission')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/undefined/)
+    expect(document.body.textContent).toMatch(/per alice/)
+  })
+
+  it('does not show "undefined punts" in the search results', async () => {
+    const { points: _points, ...withoutPoints } = submission()
+    fakeApi({ 'GET /submissions': jsonResponse(200, [withoutPoints]) })
+    render(
+      <MemoryRouter initialEntries={['/search?q=sample']}>
+        <VotesProvider>
+          <Routes>
+            <Route path="/search" element={<SearchPage />} />
+          </Routes>
+        </VotesProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('Sample submission')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/undefined/)
   })
 })

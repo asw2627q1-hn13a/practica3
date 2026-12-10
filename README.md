@@ -521,6 +521,11 @@ Els comments mostren ara també els seus punts.
 - Sense usuari conegut al selector no es mostra cap fletxa.
 - **Doble clic:** `useVote` ignora un segon clic mentre n'hi ha una petició en curs (un `useRef` que
   s'activa de manera síncrona), així que només surt un `POST`/`DELETE` i els punts pugen un sol cop.
+- **Desvotar a `/upvoted`:** `useVote` accepta `onChange(voted)`, que es crida quan l'API accepta el vot o el
+  desvot; `UpvotedPage` el fa servir (via `SubmissionList` / `CommentRow`) per treure la fila amb `remove()`.
+- **Canvi d'usuari:** l'estat local de la fletxa (punts provisionals, `pending` i `error`) pertany a
+  l'usuari que ha fet el clic; en canviar d'usuari es descarta i la resposta d'una petició anterior s'ignora.
+- **Sense punts:** si l'API no envia `points`, no es mostra cap text de punts (mai "undefined punts").
 - **Pàgines amb comments:** `/comments` (`CommentItem`), `/threads` i `/comments/:id` (`CommentNode`) tenen
   la fletxa i els punts dels comments d'altres usuaris, igual que la pàgina de la submission.
 

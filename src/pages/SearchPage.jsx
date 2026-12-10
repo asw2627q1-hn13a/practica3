@@ -29,7 +29,7 @@ function SearchResult({ submission }) {
         {domain && <span className="search-result__domain"> ({domain})</span>}
       </p>
       <p className="search-result__meta">
-        {plural(vote.points, 'punt', 'punts')} per {user?.username}{' '}
+        {typeof vote.points === 'number' && `${plural(vote.points, 'punt', 'punts')} `}per {user?.username}{' '}
         <time dateTime={created_at}>{relativeTime(created_at)}</time>
         {' · '}
         <Link to={paths.submission(id)}>

@@ -22,16 +22,34 @@ const CALLS = {
  * - `subject`: what the arrow is about (the title, or the author of the comment),
  *   for the accessible name of the arrow.
  *
+ * What is local to the arrow (the shown points, `pending` and `error`) belongs to the
+ * active user who made the click: when the user is changed in the selector it is dropped,
+ * and the answer of a request that was still running for the previous user is ignored.
+ *
+ * `onChange(voted)` is called when the API has accepted a vote (`true`) or an unvote
+ * (`false`), for example so that /upvoted takes the item out of its listing.
+ *
  * @param {'submission'|'comment'} kind
  * @param {{id: number|string, points?: number, user?: {id: number|string}}} item
+ * @param {{onChange?: (voted: boolean) => void}} [options]
  */
-export function useVote(kind, item) {
+export function useVote(kind, item, { onChange } = {}) {
   const context = useContext(VotesContext)
-  const [override, setOverride] = useState(null) // { base, points }: shown until the item comes with new points
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
+  const userId = context?.userId ?? null
+  // Local state of the arrow, tagged with the user it belongs to (see above):
+  // { userId, override: { base, points } | null, pending, error }
+  const [local, setLocal] = useState(() => freshState(userId))
   // Set at once (not on the next render, like `pending`) so that a second click in the same tick is ignored.
   const inFlight = useRef(false)
+  const activeUser = useRef(userId)
+
+  useEffect(() => {
+    activeUser.current = userId
+    inFlight.current = false // a request of the previous user must not block the new one
+  }, [userId])
+
+  const mine = local.userId === userId ? local : freshState(userId)
+  const { override, pending, error } = mine
 
   const ownerId = item.user?.id
   const isOwn = context != null && ownerId != null && String(ownerId) === String(context.userId)
@@ -50,20 +68,26 @@ export function useVote(kind, item) {
   async function toggle() {
     if (!available || pending || loading || inFlight.current) return
     inFlight.current = true
+    const startUser = userId
+    // Changes the local state of `startUser`; nothing happens if the user has changed since.
+    const patch = (changes) => {
+      if (activeUser.current !== startUser) return
+      setLocal((previous) => ({ ...(previous.userId === startUser ? previous : freshState(startUser)), ...changes }))
+    }
     const wasVoted = voted
     const previous = override
     const expected = (points ?? 0) + (wasVoted ? -1 : 1)
 
-    setPending(true)
-    setError(null)
-    setOverride({ base: item.points, points: expected })
+    patch({ pending: true, error: null, override: { base: item.points, points: expected } })
     context.setVoted(kind, item.id, !wasVoted)
 
     try {
       const call = wasVoted ? CALLS[kind].unvote : CALLS[kind].vote
       const result = await call(item.id)
-      setOverride({ base: item.points, points: typeof result?.points === 'number' ? result.points : expected })
+      patch({ override: { base: item.points, points: typeof result?.points === 'number' ? result.points : expected } })
+      if (activeUser.current === startUser) onChange?.(!wasVoted)
     } catch (caught) {
+      if (activeUser.current !== startUser) return
       // The list of votes could not be loaded, or is old: some errors tell what the real state is.
       //  - 409 on a vote: it was already voted.
       //  - 404 or 409 on an unvote: it was not voted.
@@ -72,14 +96,17 @@ export function useVote(kind, item) {
       let nowVoted = wasVoted
       if (!wasVoted && status === 409) nowVoted = true
       else if (wasVoted && (status === 404 || status === 409)) nowVoted = false
-      setOverride(previous)
+      patch({ override: previous, error: caught })
       context.setVoted(kind, item.id, nowVoted)
-      setError(caught)
     } finally {
-      inFlight.current = false
-      setPending(false)
+      if (activeUser.current === startUser) {
+        inFlight.current = false
+        patch({ pending: false })
+      }
     }
   }
 
   return { available, isOwn, voted, loading, pending, points, error, subject, toggle }
 }
+
+const freshState = (userId) => ({ userId, override: null, pending: false, error: null })

@@ -11,10 +11,12 @@ import { VoteButton, VoteError } from '../votes/VoteButton.jsx'
  *
  * An optional `actions` node (FE-17, for example a favorite button) is shown at the
  * end of the meta line. This component does not know what the actions do.
+ *
+ * `onVoteChange(voted)` is called when the API accepts a vote or an unvote of the comment.
  */
-export default function CommentRow({ comment, actions }) {
+export default function CommentRow({ comment, actions, onVoteChange }) {
   const { id, body, user, submission, created_at: createdAt } = comment
-  const vote = useVote('comment', comment)
+  const vote = useVote('comment', comment, { onChange: onVoteChange })
 
   return (
     <li className="comment-row">

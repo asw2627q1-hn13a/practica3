@@ -18,11 +18,13 @@ import { plural } from '../utils/plural.js'
  * An optional `actions` node (for example a HideButton, FE-18) is shown at the
  * end of the meta line. This component does not know what the actions do.
  *
- * @param {{submission: object, rank?: number, actions?: import('react').ReactNode}} props
+ * `onVoteChange(voted)` is called when the API accepts a vote or an unvote of this row.
+ *
+ * @param {{submission: object, rank?: number, actions?: import('react').ReactNode, onVoteChange?: (voted: boolean) => void}} props
  */
-export default function SubmissionItem({ submission, rank, actions }) {
+export default function SubmissionItem({ submission, rank, actions, onVoteChange }) {
   const { id, title, url, domain, submission_type, comments_count, user, created_at } = submission
-  const vote = useVote('submission', submission)
+  const vote = useVote('submission', submission, { onChange: onVoteChange })
 
   const detailHref = paths.submission(id)
   const isExternal = submission_type === 'url' && Boolean(url)
@@ -45,8 +47,13 @@ export default function SubmissionItem({ submission, rank, actions }) {
           {domain && <span className="submission__domain"> ({domain})</span>}
         </p>
         <p className="submission__meta">
-          <span className="submission__points">{plural(vote.points, 'punt', 'punts')}</span>
-          {' per '}
+          {typeof vote.points === 'number' && (
+            <>
+              <span className="submission__points">{plural(vote.points, 'punt', 'punts')}</span>
+              {' '}
+            </>
+          )}
+          {'per '}
           <span className="submission__author">{user?.username}</span>
           {' '}
           <time className="submission__time" dateTime={created_at}>
