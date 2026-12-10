@@ -5,7 +5,9 @@ import { VoteButton, VoteError } from '../features/votes/VoteButton.jsx'
 import { paths } from '../routes.js'
 import { plural } from '../utils/plural.js'
 import { relativeTime } from '../utils/relativeTime.js'
+import { useIsActiveUser } from '../utils/useIsActiveUser.js'
 import CommentForm from './CommentForm.jsx'
+import ErrorMessage from './ErrorMessage.jsx'
 
 /**
  * One comment and, recursively, its replies (FE-08). The API returns the comment
@@ -17,17 +19,71 @@ import CommentForm from './CommentForm.jsx'
  *
  * FE-16: other users' comments have a vote arrow and show their points.
  *
- * @param {{comment: object, onReply?: (commentId: number, body: string) => Promise<unknown>}} props
+ * With `onEdit(commentId, body)` and `onDelete(commentId)` (FE-12), the author
+ * of the comment (the active user, see useIsActiveUser) also sees "edita" and
+ * "esborra". "edita" swaps the text for a form filled in with it; "esborra" asks
+ * for confirmation first, because its replies are deleted too. Nobody else
+ * sees them, and the API would refuse them anyway (403).
+ *
+ * @param {{
+ *   comment: object,
+ *   onReply?: (commentId: number, body: string) => Promise<unknown>,
+ *   onEdit?: (commentId: number, body: string) => Promise<unknown>,
+ *   onDelete?: (commentId: number) => Promise<unknown>,
+ * }} props
  */
-export default function CommentNode({ comment, onReply }) {
+export default function CommentNode({ comment, onReply, onEdit, onDelete }) {
   const { id, body, user, created_at, replies } = comment
   const vote = useVote('comment', comment)
-  const [replying, setReplying] = useState(false)
+  const [open, setOpen] = useState(null) // null | 'reply' | 'edit'
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState(null)
+  const isOwner = useIsActiveUser(user?.id)
+  const canEdit = isOwner && Boolean(onEdit)
+  const canDelete = isOwner && Boolean(onDelete)
 
   async function sendReply(text) {
     await onReply(id, text)
-    setReplying(false)
+    setOpen(null)
   }
+
+  async function saveEdit(text) {
+    await onEdit(id, text)
+    setOpen(null)
+  }
+
+  async function remove() {
+    if (deleting) return
+    if (!window.confirm('Segur que vols esborrar aquest comentari? També se n’esborraran les respostes.')) return
+
+    setDeleting(true)
+    setError(null)
+    try {
+      // On success the page loads the tree again and this comment goes away.
+      await onDelete(id)
+    } catch (caught) {
+      setError(caught)
+      setDeleting(false)
+    }
+  }
+
+  const actions = [
+    onReply && (
+      <button key="reply" type="button" className="comment__reply" onClick={() => setOpen('reply')}>
+        respon
+      </button>
+    ),
+    canEdit && (
+      <button key="edit" type="button" onClick={() => setOpen('edit')} disabled={deleting}>
+        edita
+      </button>
+    ),
+    canDelete && (
+      <button key="delete" type="button" onClick={remove} disabled={deleting}>
+        {deleting ? 'esborrant…' : 'esborra'}
+      </button>
+    ),
+  ].filter(Boolean)
 
   return (
     <li className="comment">
@@ -48,25 +104,42 @@ export default function CommentNode({ comment, onReply }) {
         </Link>
       </p>
       <VoteError vote={vote} />
-      <div className="comment__body">{body}</div>
-      {onReply && !replying && (
-        <button type="button" className="comment__reply" onClick={() => setReplying(true)}>
-          respon
-        </button>
+      {open === 'edit' ? (
+        <CommentForm
+          label="Edita el comentari"
+          submitLabel="desa"
+          initialBody={body}
+          onSubmit={saveEdit}
+          onCancel={() => setOpen(null)}
+          autoFocus
+        />
+      ) : (
+        <div className="comment__body">{body}</div>
       )}
-      {onReply && replying && (
+      {open === null && actions.length > 0 && (
+        <p className="comment__actions">
+          {actions.map((action, index) => (
+            <span key={action.key}>
+              {index > 0 && ' | '}
+              {action}
+            </span>
+          ))}
+        </p>
+      )}
+      <ErrorMessage error={error} />
+      {open === 'reply' && (
         <CommentForm
           label={`Resposta a ${user?.username ?? 'aquest comentari'}`}
           submitLabel="respon"
           onSubmit={sendReply}
-          onCancel={() => setReplying(false)}
+          onCancel={() => setOpen(null)}
           autoFocus
         />
       )}
       {Array.isArray(replies) && replies.length > 0 && (
         <ul className="comment__replies">
           {replies.map((reply) => (
-            <CommentNode key={reply.id} comment={reply} onReply={onReply} />
+            <CommentNode key={reply.id} comment={reply} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />
           ))}
         </ul>
       )}

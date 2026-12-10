@@ -36,21 +36,29 @@
   margin-top: 0.4rem;
 }
 
-/* "respon": a small grey link-like button, as on HN. */
-.comment__reply {
-  margin-top: 0.2rem;
+/* "respon | edita | esborra": small grey link-like buttons, as on HN. */
+.comment__actions {
+  margin: 0.2rem 0 0;
+  color: var(--hn-muted);
+  font-size: 0.8rem;
+}
+
+.comment__actions button {
   padding: 0;
   border: none;
   background: none;
   color: var(--hn-muted);
   font: inherit;
-  font-size: 0.8rem;
   text-decoration: underline;
   cursor: pointer;
 }
 
-.comment__reply:hover {
+.comment__actions button:hover:not(:disabled) {
   color: var(--hn-text);
+}
+
+.comment__actions button:disabled {
+  cursor: default;
 }
 
 @media (max-width: 750px) {
@@ -62,7 +70,7 @@
     padding: 6px 14px; /* bigger tap target */
   }
 
-  .comment__reply {
+  .comment__actions button {
     padding: 4px 0;
   }
 }

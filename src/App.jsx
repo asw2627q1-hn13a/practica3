@@ -43,7 +43,6 @@ export default function App() {
 
             <Route path="comments" element={<PlaceholderPage title="comentaris" story="FE-14" />} />
             <Route path="comments/:id" element={<PlaceholderPage title="comentari" story="FE-13" />} />
-            <Route path="comments/:id/edit" element={<PlaceholderPage title="edita el comentari" story="FE-12" />} />
             <Route path="threads" element={<PlaceholderPage title="fils" story="FE-15" />} />
 
             <Route path="favorites" element={<PlaceholderPage title="preferits" story="FE-17" />} />

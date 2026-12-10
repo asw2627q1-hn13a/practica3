@@ -29,7 +29,7 @@ Seguiment del projecte (backlog, sprints i tasques) a Taiga:
 | Backend desplegat a Render      | https://practica1-65h7.onrender.com/ |
 | API REST (URL base)             | https://practica1-65h7.onrender.com/api/v1 |
 | Especificació OpenAPI           | [`api/api.yaml`](https://github.com/asw2627q1-hn13a/practica1/blob/main/api/api.yaml) (repositori del backend) |
-| Client web desplegat            | _Pendent (FE-05)_ |
+| Client web desplegat            | https://practica3-4lw9.onrender.com/ |
 
 ## Tecnologies
 
@@ -155,8 +155,49 @@ mateixa base de dades del backend (ho necessiten `/hidden` i `/upvoted`, perquè
 
 ## Desplegament
 
-_Pendent (FE-05)._ Quan el client estigui desplegat, aquí s'hi afegiran l'URL i les
-instruccions.
+El client està desplegat a Render com a *Static Site*: https://practica3-4lw9.onrender.com/
+
+Per accedir al backend s'ha de seleccionar un dels usuaris del desplegable que hi ha a dalt a l'esquerra.
+
+### Configuració a Render
+
+| Paràmetre         | Valor                                              |
+|-------------------|----------------------------------------------------|
+| Repositori        | `asw2627q1-hn13a/practica3`                        |
+| Branca            | `develop` (es desplega automàticament a cada push) |
+| Root Directory    | *(buit: arrel del repositori)*                     |
+| Build Command     | `npm install && npm run build`                     |
+| Publish Directory | `dist`                                             |
+
+> **Nota:** mentre duri el desenvolupament es desplega la branca `develop`. Quan s'acabi, es
+> canviarà la configuració perquè es desplegui `main`.
+
+### URL de l'API (`VITE_API_URL`)
+
+Com que `.env` no es puja al repositori, a Render la variable es defineix a l'apartat
+*Environment* del servei:
+
+| Key            | Value                                        |
+|----------------|----------------------------------------------|
+| `VITE_API_URL` | `https://practica1-65h7.onrender.com/api/v1` |
+
+Vite incrusta el valor al codi **en temps de build**: si es canvia, cal tornar a desplegar perquè
+tingui efecte.
+
+El backend ha de permetre peticions CORS des de l'origen del client desplegat
+(`https://practica3-4lw9.onrender.com`), a més de `http://localhost:5173` per al desenvolupament.
+
+### Redirecció de totes les rutes a `index.html`
+
+L'aplicació és una SPA: les rutes (`/newest`, `/submissions/7`...) les resol React Router al
+navegador i no existeixen com a fitxers a `dist/`. Perquè funcioni accedir directament a una ruta
+interna o recarregar-la, a Render (*Redirects/Rewrites*) hi ha aquesta regla:
+
+| Source | Destination   | Action  |
+|--------|---------------|---------|
+| `/*`   | `/index.html` | Rewrite |
+
+Sense aquesta regla, Render retorna un 404 en recarregar qualsevol pàgina que no sigui `/`.
 
 ## Capa de servei de l'API (FE-02)
 
@@ -392,7 +433,6 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 | `/submissions/:id` | submission + comments | FE-08, FE-18 |
 | `/submit` | crear submission | FE-09 |
 | `/submissions/:id/edit` | editar submission | FE-10 |
-| `/comments/:id/edit` | editar comment | FE-12 |
 | `/comments/:id` | comment + subarbre | FE-13 |
 | `/comments` | comments recents | FE-14 |
 | `/threads` | threads de l'usuari actiu | FE-15 |
@@ -419,8 +459,8 @@ import { paths } from '../routes.js'
   barra: `<Layout userArea={<UserSelector />} />` a `App.jsx`.
 - **Errors:** cada pàgina té el seu `ErrorBoundary`, així un error en una pàgina no amaga la barra.
 - **Desplegament (FE-05):** com que les rutes són URL reals (`/newest`, `/submissions/7`...), el
-  servidor estàtic ha de servir `index.html` per a qualsevol ruta (a Render: *Redirects/Rewrites*,
-  `/*` → `/index.html`, acció *Rewrite*). Si no, recarregar una pàgina que no sigui `/` dona 404.
+  servidor estàtic ha de servir `index.html` per a qualsevol ruta (vegeu *Desplegament*). Si no,
+  recarregar una pàgina que no sigui `/` dona 404.
 
 ## Comentaris i respostes (FE-11)
 
@@ -430,7 +470,16 @@ les respostes, a qualsevol profunditat). Tots dos fan servir `CommentForm`
 (`src/components/CommentForm.jsx`), que no envia textos en blanc, desactiva el botó mentre envia i,
 si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina torna a carregar la
 submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
-servirà per editar un comentari (FE-12).
+serveix per editar un comentari (FE-12).
+
+## Editar i esborrar el propi comentari (FE-12)
+
+A l'arbre de comentaris, l'autor d'un comentari hi veu **respon | edita | esborra** (`CommentNode`).
+"edita" canvia el text per un `CommentForm` omplert amb el text actual; "desa" envia
+`PUT /comments/{id}` i "cancel·la" torna al text. "esborra" demana confirmació (també s'esborren les
+respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pàgina torna a carregar
+la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
+la resta d'usuaris només hi veuen "respon".
 
 ## Votar i desvotar (FE-16)
 
