@@ -4,27 +4,17 @@
 // service layer sends their api-key in the X-API-KEY header on every request
 // (see api/core/activeUser.js and api/core/client.js).
 //
-// Each api-key must belong to a user that EXISTS in the back-end database you are
-// using, and the list must have MORE THAN TWO users (requirement of lliurament 3).
-// These keys are for testing only: do not put your personal api-key here.
-//
-// TODO (Marc): replace every PLACEHOLDER-API-KEY-* below with a real api-key.
-//   - Local back-end:   the users created by `db:seed`. Read their api-key in the
-//                       Rails console or in the user profile of the web app.
-//   - Deployed (Render): log in at https://practica1-65h7.onrender.com/, open your
-//                       profile and copy the "your api-key" field.
-// TODO (Marc): replace the `userId` of every user with the NUMERIC id that user has in
-//   the same back-end database (Rails console: `User.find_by(...).id`, or the id in the
-//   URL of their profile, /users/{id}). The private listings of FE-20 (/hidden and
-//   /upvoted) call /users/{userId}/hidden and /users/{userId}/upvoted/*, and the API
-//   only answers if that id is the one of the api-key user (403 otherwise).
+// `userId` is the NUMERIC id of the user in the API. The private listings of FE-20
+// (/hidden and /upvoted) call /users/{userId}/hidden and /users/{userId}/upvoted/*,
+// and the API only answers if that id is the one of the api-key user (403 otherwise),
+// so it must match the real user the api-key belongs to.
 // `label` is just the name shown in the dropdown; it does not need to match the
 // user's real nickname, but it is clearer if it does.
 
 export const USERS = [
-  { id: 'user-1', userId: 1, label: 'Usuari 1', apiKey: 'PLACEHOLDER-API-KEY-1' },
-  { id: 'user-2', userId: 2, label: 'Usuari 2', apiKey: 'PLACEHOLDER-API-KEY-2' },
-  { id: 'user-3', userId: 3, label: 'Usuari 3', apiKey: 'PLACEHOLDER-API-KEY-3' },
+  { id: '1', userId: 1, label: 'Raúl Guasch', apiKey: 'uoZ3fuV3eoRQ5UKbD3KySd4H' },
+  { id: '4', userId: 4, label: 'Alex Blanco', apiKey: 'zPMU5eFbTj6fS3VrRNDTYmD9' },
+  { id: '6', userId: 6, label: 'Jan Santaliestra', apiKey: 'P9zypF6fL6hGPR2HGzrwRHjh' },
 ]
 
 /** User selected by default on first load, when nobody has been chosen yet. */
