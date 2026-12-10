@@ -365,6 +365,7 @@ src/
 │   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
 │   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
 │   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
+│   ├── CommentItem.jsx       # un comment pla amb enllaços al comment pare i a la submission (FE-14, FE-19)
 │   ├── HideButton.jsx        # botó amaga/mostra d'una submission (FE-18)
 │   ├── FavoriteButton.jsx    # botó afegeix/treu de preferits d'una submission o comment (FE-17)
 │   ├── ErrorMessage.jsx
@@ -385,6 +386,7 @@ src/
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
 ├── pages/                # una pàgina per ruta
 │   ├── SubmissionDetailPage.jsx # submission amb el seu arbre de comments (FE-08)
+│   ├── CommentsPage.jsx      # llista de comentaris recents (FE-14)
 │   ├── PlaceholderPage.jsx   # pàgina provisional de les rutes encara no fetes
 │   └── NotFoundPage.jsx
 └── styles/               # tots els fitxers CSS
@@ -478,6 +480,13 @@ A l'arbre de comentaris, l'autor d'un comentari hi veu **respon | edita | esborr
 respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pàgina torna a carregar
 la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
 la resta d'usuaris només hi veuen "respon".
+
+## Comentaris recents (FE-14)
+
+`/comments` (`src/pages/CommentsPage.jsx`) mostra els comentaris recents en l'ordre de l'API
+(més recent primer), amb `CommentItem`. Cada comentari enllaça a la seva pàgina, a la submission
+i al seu pare (`pare`); en un comentari directe, el pare enllaça a la submission. `CommentItem`
+també es reutilitza a l'activitat del perfil (FE-19).
 
 ## Editar el perfil (FE-21)
 
