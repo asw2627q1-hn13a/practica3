@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import '../styles/SubmissionOwnerActions.css'
 import { submissions as submissionsApi } from '../api'
 import { paths } from '../routes.js'
 import { useIsActiveUser } from '../utils/useIsActiveUser.js'

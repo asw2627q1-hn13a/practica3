@@ -128,12 +128,81 @@ describe('EditSubmissionPage (FE-10)', () => {
     expect(currentUrl()).toBe('/submissions/7/edit')
   })
 
+  it('empties the text when it is left blank', async () => {
+    const calls = fakeApi()
+    renderAt('/submissions/7/edit')
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'text' }), { target: { value: '  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'desa' }))
+
+    await screen.findByText('pàgina de la submission')
+    expect(calls.find((call) => call.method === 'PUT').body.text).toBeNull()
+  })
+
+  it('does not send a blank title', async () => {
+    const calls = fakeApi()
+    renderAt('/submissions/7/edit')
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'títol' }), { target: { value: '   ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'desa' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('El títol no pot estar en blanc.')
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false)
+    expect(currentUrl()).toBe('/submissions/7/edit')
+  })
+
+  it('shows the field errors of the API (422) and keeps what was typed', async () => {
+    fakeApi({
+      'PUT /submissions/7': [
+        422,
+        {
+          error: 'unprocessable_entity',
+          message: 'Validation failed',
+          details: { url: ['must start with http:// or https://'] },
+        },
+      ],
+    })
+    renderAt('/submissions/7/edit')
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'url' }), { target: { value: 'ftp://example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'desa' }))
+
+    expect(await screen.findByText('url must start with http:// or https://')).toBeTruthy()
+    expect(field('url').value).toBe('ftp://example.com')
+    expect(currentUrl()).toBe('/submissions/7/edit')
+    expect(screen.getByRole('button', { name: 'desa' }).disabled).toBe(false)
+  })
+
+  it('shows the error and stays when the API refuses the edit (403)', async () => {
+    fakeApi({ 'PUT /submissions/7': [403, { error: 'forbidden', message: 'You can only edit your own submissions' }] })
+    renderAt('/submissions/7/edit')
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'títol' }), { target: { value: 'Un altre títol' } })
+    fireEvent.click(screen.getByRole('button', { name: 'desa' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('You can only edit your own submissions')
+    expect(field('títol').value).toBe('Un altre títol')
+    expect(currentUrl()).toBe('/submissions/7/edit')
+  })
+
+  it('goes back to the submission without saving with cancel·la', async () => {
+    const calls = fakeApi()
+    renderAt('/submissions/7/edit')
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'títol' }), { target: { value: 'Un altre títol' } })
+    fireEvent.click(screen.getByRole('link', { name: 'cancel·la' }))
+
+    expect(await screen.findByText('pàgina de la submission')).toBeTruthy()
+    expect(currentUrl()).toBe('/submissions/7')
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false)
+  })
+
   it('does not show the form to anybody else, and sends no edit request', async () => {
     setActiveApiKey(OTHER.apiKey)
     const calls = fakeApi()
     renderAt('/submissions/7/edit')
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Només pots editar les teves submissions.')
+    expect(await screen.findByText('Només pots editar les teves submissions.')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'títol' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Torna a la submission' }).getAttribute('href')).toBe('/submissions/7')
     expect(calls.some((call) => call.method === 'PUT')).toBe(false)
