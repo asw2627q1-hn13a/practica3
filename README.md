@@ -269,6 +269,7 @@ tests/
 ├── routes.test.js                # rutes de src/routes.js
 ├── features/
 │   ├── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   ├── votes/votes.test.jsx      # vots de submissions i comments (FE-16)
 │   └── privateLists/privateLists.test.jsx  # hidden i upvoted (FE-20)
 └── components/
     ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
@@ -333,6 +334,11 @@ src/
 │   │   ├── usePrivateList.js     # càrrega del llistat de l'usuari actiu
 │   │   ├── ListState.jsx         # càrrega, error i buit
 │   │   └── CommentRow.jsx        # fila d'un comment votat
+│   ├── votes/                # vots de submissions i comments (FE-16)
+│   │   ├── VotesProvider.jsx     # ids ja votats per l'usuari actiu
+│   │   ├── votesContext.js       # context compartit
+│   │   ├── useVote.js            # estat i acció de vot d'un element
+│   │   └── VoteButton.jsx        # fletxa de vot (VoteButton) i error (VoteError)
 │   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
 │       ├── EditProfilePage.jsx   # /users/:id/edit
 │       └── imageValidation.js    # tipus i mida permesos de l'avatar i el banner
@@ -346,6 +352,7 @@ src/
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
+    ├── Votes.css             # fletxa de vot (FE-16)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
@@ -410,6 +417,23 @@ si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina
 submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
 servirà per editar un comentari (FE-12).
 
+## Votar i desvotar (FE-16)
+
+Les submissions i els comments d'**altres usuaris** tenen una fletxa de vot (▲); els propis no.
+Un clic **vota** (`POST .../votes`) i, si ja estava votat, **desvota** (`DELETE .../votes`). Els punts
+canvien a l'instant (+1 / -1) i després es queden amb els que respon l'API; si l'API rebutja el vot
+(per exemple, un segon vot amb 409), es torna a l'estat anterior i es mostra el missatge sota l'element.
+Els comments mostren ara també els seus punts.
+
+- **Qui ho fa:** `useVote(kind, item)` (`src/features/votes/useVote.js`) dona l'estat i l'acció d'un
+  element; `VoteButton` i `VoteError` el dibuixen. Fan servir la fletxa `SubmissionItem` (llistats,
+  perfil i `/upvoted`), `SubmissionHeader`, els resultats de la cerca, `CommentNode`, `CommentItem` i `CommentRow`.
+- **Elements ja votats:** l'API no els marca als llistats, així que `VotesProvider` (a `App.jsx`) carrega
+  `GET /users/{id}/upvoted/submissions` i `/upvoted/comments` de l'usuari actiu (el `userId` surt de
+  `src/config/users.js`). Només ho fa quan hi ha alguna fletxa a la pantalla, es manté en canviar de pàgina i
+  es torna a carregar en canviar d'usuari al selector o en recarregar.
+- Sense usuari conegut al selector no es mostra cap fletxa.
+
 ## Editar el perfil (FE-21)
 
 `/users/:id/edit` (`src/features/profile/EditProfilePage.jsx`) permet a l'usuari actiu editar el seu
@@ -449,7 +473,8 @@ carreguen i reintenten per separat.
 - Són llistats **privats**: l'API respon 403 si l'`{id}` no és el de l'usuari de l'api-key, i el
   client mostra aquest error. L'`{id}` és el `userId` de l'usuari triat a `src/config/users.js`.
 - Si es canvia d'usuari amb el selector, els llistats es tornen a carregar.
-- Només es poden llistar: tornar a mostrar una submission amagada és de FE-18. Els enllaços cap a
+- Només es poden llistar: tornar a mostrar una submission amagada és de FE-18. Les fletxes de vot de FE-16
+  ja surten aquí (desvotar), però l'element no desapareix del llistat fins que es recarrega. Els enllaços cap a
   aquestes pàgines surten del perfil (FE-19).
 
 ## Problemes habituals
