@@ -5,7 +5,9 @@ import { comments as commentsApi, submissions as submissionsApi } from '../api'
 import CommentForm from '../components/CommentForm.jsx'
 import CommentTree from '../components/CommentTree.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import HideButton from '../components/HideButton.jsx'
 import SubmissionHeader from '../components/SubmissionHeader.jsx'
+import { useIsHidden } from '../features/privateLists/useIsHidden.js'
 
 /**
  * Submission detail page with its full comment tree (FE-08).
@@ -22,9 +24,14 @@ import SubmissionHeader from '../components/SubmissionHeader.jsx'
  * tree can be replied to. After either, the submission is loaded again so the
  * tree and the comments count are the ones of the API; the old tree stays on
  * screen until the new one arrives.
+ *
+ * FE-18: the header has "amaga" / "mostra". Its state comes from useIsHidden, and
+ * the button is only shown when that state is known (see the hook).
  */
 export default function SubmissionDetailPage() {
   const { id } = useParams()
+  // Called before any return below: hooks must not depend on the loading state.
+  const hiddenState = useIsHidden(id)
   // Result of the last finished request: { id, submission } or { id, error }.
   const [result, setResult] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -95,7 +102,18 @@ export default function SubmissionDetailPage() {
   const { submission } = current
   return (
     <article className="submission-detail">
-      <SubmissionHeader submission={submission} />
+      <SubmissionHeader
+        submission={submission}
+        actions={
+          hiddenState.status === 'ready' && (
+            <HideButton
+              submissionId={submission.id}
+              hidden={hiddenState.hidden}
+              onChange={hiddenState.setHidden}
+            />
+          )
+        }
+      />
       <CommentForm label="Comentari nou" submitLabel="afegeix un comentari" onSubmit={addComment} />
       <section className="submission-detail__comments" aria-label="Comentaris">
         <CommentTree

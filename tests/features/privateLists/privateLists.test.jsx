@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setActiveApiKey } from '@/api'
@@ -117,6 +117,34 @@ describe('HiddenPage', () => {
 
     expect(screen.getByText('Tria un usuari per veure aquest llistat.')).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('"mostra" shows the submission again (DELETE) and the row leaves the list', async () => {
+    const fetchMock = mockFetch(
+      jsonResponse(200, [submission({ id: 1, title: 'Hidden one' }), submission({ id: 2, title: 'Hidden two' })]),
+      jsonResponse(204),
+    )
+    renderPage(<HiddenPage />)
+    await screen.findByText('Hidden one')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'mostra' })[0])
+
+    await waitFor(() => expect(screen.queryByText('Hidden one')).toBeNull())
+    expect(screen.getByText('Hidden two')).toBeTruthy()
+    const [url, init] = callOf(fetchMock, 1)
+    expect(url).toMatch(/\/submissions\/1\/hidden$/)
+    expect(init.method).toBe('DELETE')
+  })
+
+  it('shows "No has amagat cap submission." when the last one is shown again', async () => {
+    mockFetch(jsonResponse(200, [submission({ id: 1, title: 'Only one' })]), jsonResponse(204))
+    renderPage(<HiddenPage />)
+    await screen.findByText('Only one')
+
+    fireEvent.click(screen.getByRole('button', { name: 'mostra' }))
+
+    expect(await screen.findByText('No has amagat cap submission.')).toBeTruthy()
+    expect(screen.queryByText('Only one')).toBeNull()
   })
 })
 

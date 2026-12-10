@@ -324,6 +324,7 @@ src/
 │   ├── SubmissionHeader.jsx  # capçalera del detall d'una submission (FE-08)
 │   ├── CommentTree.jsx       # arbre de comentaris d'una submission (FE-08)
 │   ├── CommentNode.jsx       # un comentari i, recursivament, les seves respostes (FE-08)
+│   ├── HideButton.jsx        # botó amaga/mostra d'una submission (FE-18)
 │   ├── ErrorMessage.jsx
 │   └── ErrorBoundary.jsx
 ├── features/             # pàgines agrupades per funcionalitat
@@ -331,6 +332,7 @@ src/
 │   │   ├── HiddenPage.jsx        # /hidden
 │   │   ├── UpvotedPage.jsx       # /upvoted
 │   │   ├── usePrivateList.js     # càrrega del llistat de l'usuari actiu
+│   │   ├── useIsHidden.js        # si l'usuari actiu ha amagat una submission (FE-18)
 │   │   ├── ListState.jsx         # càrrega, error i buit
 │   │   └── CommentRow.jsx        # fila d'un comment votat
 │   └── profile/              # perfil (FE-19) i edició del perfil (FE-21)
@@ -346,6 +348,7 @@ src/
     ├── SubmissionDetail.css  # detall de submission i arbre de comentaris (FE-08)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
+    ├── HideButton.css        # botó amaga/mostra (FE-18)
     └── ErrorMessage.css
 tests/                    # tests, amb la mateixa estructura que src/ (vegeu "Tests")
 ├── helpers.js
@@ -377,9 +380,9 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 
 | Ruta | Pàgina | Història |
 |---|---|---|
-| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06 |
+| `/`, `/news`, `/newest`, `/ask` | llistats | FE-06, FE-18 |
 | `/search?q=` | cerca | FE-07 |
-| `/submissions/:id` | submission + comments | FE-08 |
+| `/submissions/:id` | submission + comments | FE-08, FE-18 |
 | `/submit` | crear submission | FE-09 |
 | `/submissions/:id/edit` | editar submission | FE-10 |
 | `/comments/:id` | comment + subarbre | FE-13 |
@@ -387,7 +390,7 @@ de la ruta actual. L'enllaç de la pàgina actual surt en blanc.
 | `/threads` | threads de l'usuari actiu | FE-15 |
 | `/favorites` | favorits | FE-17 |
 | `/users/:id` | perfil | FE-19 |
-| `/hidden`, `/upvoted` | contingut hidden / upvoted | FE-20 |
+| `/hidden`, `/upvoted` | contingut hidden / upvoted | FE-20, FE-18 |
 | `/users/:id/edit` | editar perfil | FE-21 |
 
 **Per fer una pàgina nova:** crea-la a `src/pages/` i, a `App.jsx`, canvia el `<PlaceholderPage>`
@@ -469,8 +472,24 @@ carreguen i reintenten per separat.
 - Són llistats **privats**: l'API respon 403 si l'`{id}` no és el de l'usuari de l'api-key, i el
   client mostra aquest error. L'`{id}` és el `userId` de l'usuari triat a `src/config/users.js`.
 - Si es canvia d'usuari amb el selector, els llistats es tornen a carregar.
-- Només es poden llistar: tornar a mostrar una submission amagada és de FE-18. Els enllaços cap a
-  aquestes pàgines surten del perfil (FE-19).
+- A `/upvoted` només es llisten. A `/hidden`, el botó **mostra** torna a mostrar una submission
+  (FE-18). Els enllaços cap a aquestes pàgines surten del perfil (FE-19).
+
+## Amagar i mostrar submissions (FE-18)
+
+Cada submission té un botó **amaga** (o **mostra**, si ja la tens amagada). El component és
+`HideButton` (`src/components/HideButton.jsx`) i apareix als llistats, al detall
+(`/submissions/:id`) i a `/hidden`.
+
+- **Llistats** (`/`, `/news`, `/newest`, `/ask`): en amagar una submission, desapareix de la llista
+  sense tornar a carregar-la. Aquests llistats només ofereixen **amaga**, perquè l'API ja no retorna
+  les submissions amagades.
+- **`/hidden`:** cada fila té **mostra**, que torna a mostrar la submission i la treu d'aquesta llista.
+- **Detall:** l'API no diu si una submission està amagada (l'objecte `Submission` no té aquest camp).
+  Per això `useIsHidden` (`src/features/privateLists/useIsHidden.js`) llegeix `GET /users/{id}/hidden`
+  i mira si la submission hi és. Si l'api-key no és la de cap usuari de `src/config/users.js`, o si
+  la llista no es pot llegir, el botó no es mostra i la submission es veu igual.
+- Si l'API respon 409 en amagar (la submission ja estava amagada), el client ho tracta com a èxit.
 
 ## Problemes habituals
 
