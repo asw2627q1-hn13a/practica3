@@ -11,9 +11,11 @@ const plural = (n, singular, plural) => (n === 1 ? `1 ${singular}` : `${n} ${plu
  * submissions, the body text. A `url` submission's title links out; otherwise it
  * is plain text (we are already on its page). The author links to its profile.
  *
- * @param {{submission: object}} props
+ * An optional `actions` node (FE-18) is shown at the end of the meta line.
+ *
+ * @param {{submission: object, actions?: import('react').ReactNode}} props
  */
-export default function SubmissionHeader({ submission }) {
+export default function SubmissionHeader({ submission, actions }) {
   const { title, url, domain, submission_type, text, comments_count, user, created_at } = submission
   const vote = useVote('submission', submission)
   const isExternal = submission_type === 'url' && Boolean(url)
@@ -44,6 +46,7 @@ export default function SubmissionHeader({ submission }) {
         <time dateTime={created_at}>{relativeTime(created_at)}</time>
         {' · '}
         {comments_count === 0 ? 'cap comentari' : plural(comments_count, 'comentari', 'comentaris')}
+        {actions && <>{' · '}{actions}</>}
       </p>
       <VoteError vote={vote} />
       {text && <div className="submission-detail__text">{text}</div>}

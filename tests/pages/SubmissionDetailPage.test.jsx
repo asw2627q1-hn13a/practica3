@@ -2,8 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { setActiveApiKey } from '@/api'
+import { USERS } from '@/config/users.js'
 import SubmissionDetailPage from '@/pages/SubmissionDetailPage.jsx'
-import { callOf, jsonResponse, mockFetch } from '../helpers.js'
+import { callOf, jsonResponse, mockFetch, mockFetchByUrl } from '../helpers.js'
 
 function submission(overrides = {}) {
   return {
@@ -218,5 +219,46 @@ describe('Comment and reply (FE-11)', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('Comment with id=10 not found')
     expect(screen.getByRole('textbox', { name: 'Resposta a bob' }).value).toBe('Hola')
+  })
+})
+
+describe('Amagar i mostrar al detall (FE-18)', () => {
+  it('shows no button and makes one request when the api-key is not a known user', async () => {
+    setActiveApiKey('test-key')
+    const fetchMock = mockFetch(jsonResponse(200, submission({ id: 1 })))
+
+    renderDetail()
+
+    expect(await screen.findByRole('heading', { name: /a thing/i })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /amaga|mostra/ })).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows "mostra" when the submission is in the active user\'s hidden listing', async () => {
+    setActiveApiKey(USERS[0].apiKey)
+    mockFetchByUrl((url) =>
+      url.includes('/users/')
+        ? jsonResponse(200, [submission({ id: 1 })])
+        : jsonResponse(200, submission({ id: 1 })),
+    )
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'mostra' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'amaga' })).toBeNull()
+  })
+
+  it('shows "amaga" when the submission is not in the hidden listing', async () => {
+    setActiveApiKey(USERS[0].apiKey)
+    const fetchMock = mockFetchByUrl((url) =>
+      url.includes('/users/')
+        ? jsonResponse(200, [submission({ id: 99 })]) // another submission is hidden, not this one
+        : jsonResponse(200, submission({ id: 1 })),
+    )
+
+    renderDetail()
+
+    expect(await screen.findByRole('button', { name: 'amaga' })).toBeTruthy()
+    expect(fetchMock.mock.calls.map((call) => call[0]).some((u) => u.endsWith(`/users/${USERS[0].userId}/hidden`))).toBe(true)
   })
 })
