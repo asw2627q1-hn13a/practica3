@@ -1,0 +1,15 @@
+/* Page-specific styles only. The comment tree (.comment, .comment-list,
+   .comment__*) is styled by the shared CommentNode component (FE-08), so it is
+   not redefined here to avoid duplicated / clashing global rules. */
+.comment-page {
+  text-align: left;
+}
+
+.comment-page__context {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.85rem;
+}
+
+.comment-page__state {
+  text-align: center;
+}
