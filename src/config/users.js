@@ -13,13 +13,18 @@
 //                       Rails console or in the user profile of the web app.
 //   - Deployed (Render): log in at https://practica1-65h7.onrender.com/, open your
 //                       profile and copy the "your api-key" field.
+// TODO (Marc): replace the `userId` of every user with the NUMERIC id that user has in
+//   the same back-end database (Rails console: `User.find_by(...).id`, or the id in the
+//   URL of their profile, /users/{id}). The private listings of FE-20 (/hidden and
+//   /upvoted) call /users/{userId}/hidden and /users/{userId}/upvoted/*, and the API
+//   only answers if that id is the one of the api-key user (403 otherwise).
 // `label` is just the name shown in the dropdown; it does not need to match the
 // user's real nickname, but it is clearer if it does.
 
 export const USERS = [
-  { id: 'user-1', label: 'Usuari 1', apiKey: 'PLACEHOLDER-API-KEY-1' },
-  { id: 'user-2', label: 'Usuari 2', apiKey: 'PLACEHOLDER-API-KEY-2' },
-  { id: 'user-3', label: 'Usuari 3', apiKey: 'PLACEHOLDER-API-KEY-3' },
+  { id: 'user-1', userId: 1, label: 'Usuari 1', apiKey: 'PLACEHOLDER-API-KEY-1' },
+  { id: 'user-2', userId: 2, label: 'Usuari 2', apiKey: 'PLACEHOLDER-API-KEY-2' },
+  { id: 'user-3', userId: 3, label: 'Usuari 3', apiKey: 'PLACEHOLDER-API-KEY-3' },
 ]
 
 /** User selected by default on first load, when nobody has been chosen yet. */
