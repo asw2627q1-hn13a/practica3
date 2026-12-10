@@ -1,0 +1,18 @@
+/* "amaga" / "mostra": looks like a plain text link, as on Hacker News. */
+.hide-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hide-button:hover {
+  text-decoration: underline;
+}
+
+.hide-button:disabled {
+  color: var(--hn-muted);
+  cursor: default;
+}
