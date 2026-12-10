@@ -420,7 +420,16 @@ les respostes, a qualsevol profunditat). Tots dos fan servir `CommentForm`
 (`src/components/CommentForm.jsx`), que no envia textos en blanc, desactiva el botó mentre envia i,
 si l'API falla, mostra l'error i conserva el text. Després d'enviar, la pàgina torna a carregar la
 submission perquè l'arbre i el nombre de comentaris siguin els de l'API. `CommentForm` també
-servirà per editar un comentari (FE-12).
+serveix per editar un comentari (FE-12).
+
+## Editar i esborrar el propi comentari (FE-12)
+
+A l'arbre de comentaris, l'autor d'un comentari hi veu **respon | edita | esborra** (`CommentNode`).
+"edita" canvia el text per un `CommentForm` omplert amb el text actual; "desa" envia
+`PUT /comments/{id}` i "cancel·la" torna al text. "esborra" demana confirmació (també s'esborren les
+respostes) i envia `DELETE /comments/{id}`. Després de desar o esborrar, la pàgina torna a carregar
+la submission. L'autor es comprova com a FE-10, amb `useIsActiveUser` i l'`userId` del selector:
+la resta d'usuaris només hi veuen "respon".
 
 ## Editar el perfil (FE-21)
 
