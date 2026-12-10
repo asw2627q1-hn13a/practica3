@@ -310,6 +310,7 @@ tests/
 ├── routes.test.js                # rutes de src/routes.js
 ├── features/
 │   ├── profile/EditProfilePage.test.jsx  # edició del perfil (FE-21)
+│   ├── votes/votes.test.jsx      # vots de submissions i comments (FE-16)
 │   └── privateLists/privateLists.test.jsx  # hidden i upvoted (FE-20)
 └── components/
     ├── ErrorMessage.test.jsx     # ErrorMessage i ErrorBoundary
@@ -378,6 +379,11 @@ src/
 │   │   ├── useIsHidden.js        # si l'usuari actiu ha amagat una submission (FE-18)
 │   │   ├── ListState.jsx         # càrrega, error i buit
 │   │   └── CommentRow.jsx        # fila d'un comment votat
+│   ├── votes/                # vots de submissions i comments (FE-16)
+│   │   ├── VotesProvider.jsx     # ids ja votats per l'usuari actiu
+│   │   ├── votesContext.js       # context compartit
+│   │   ├── useVote.js            # estat i acció de vot d'un element
+│   │   └── VoteButton.jsx        # fletxa de vot (VoteButton) i error (VoteError)
 │   ├── favorites/            # preferits de submissions i comments (FE-17)
 │   │   ├── FavoritesPage.jsx     # /favorites
 │   │   └── useFavorites.js       # favorits de l'usuari actiu (FE-17)
@@ -399,6 +405,7 @@ src/
     ├── ThreadsPage.css       # llista de fils (FE-15)
     ├── EditProfile.css       # pàgina d'edició del perfil (FE-21)
     ├── PrivateLists.css      # pàgines hidden i upvoted (FE-20)
+    ├── Votes.css             # fletxa de vot (FE-16)
     ├── HideButton.css        # botó amaga/mostra (FE-18)
     ├── FavoriteButton.css    # botó afegeix/treu de preferits (FE-17)
     └── ErrorMessage.css
@@ -496,6 +503,32 @@ respondre o editar, el subarbre es torna a carregar sense passar per "Carregant�
 `useApiData`); si aquesta recàrrega falla, l'arbre es manté i l'error surt a sobre amb "Torna-ho a
 provar". Un comentari que no existeix (404) mostra "Aquest comentari no existeix." sense botó.
 
+## Votar i desvotar (FE-16)
+
+Les submissions i els comments d'**altres usuaris** tenen una fletxa de vot (▲); els propis no.
+Un clic **vota** (`POST .../votes`) i, si ja estava votat, **desvota** (`DELETE .../votes`). Els punts
+canvien a l'instant (+1 / -1) i després es queden amb els que respon l'API; si l'API rebutja el vot
+(per exemple, un segon vot amb 409), es torna a l'estat anterior i es mostra el missatge sota l'element.
+Els comments mostren ara també els seus punts.
+
+- **Qui ho fa:** `useVote(kind, item)` (`src/features/votes/useVote.js`) dona l'estat i l'acció d'un
+  element; `VoteButton` i `VoteError` el dibuixen. Fan servir la fletxa `SubmissionItem` (llistats,
+  perfil i `/upvoted`), `SubmissionHeader`, els resultats de la cerca, `CommentNode`, `CommentItem` i `CommentRow`.
+- **Elements ja votats:** l'API no els marca als llistats, així que `VotesProvider` (a `App.jsx`) carrega
+  `GET /users/{id}/upvoted/submissions` i `/upvoted/comments` de l'usuari actiu (el `userId` surt de
+  `src/config/users.js`). Només ho fa quan hi ha alguna fletxa a la pantalla, es manté en canviar de pàgina i
+  es torna a carregar en canviar d'usuari al selector o en recarregar.
+- Sense usuari conegut al selector no es mostra cap fletxa.
+- **Doble clic:** `useVote` ignora un segon clic mentre n'hi ha una petició en curs (un `useRef` que
+  s'activa de manera síncrona), així que només surt un `POST`/`DELETE` i els punts pugen un sol cop.
+- **Desvotar a `/upvoted`:** `useVote` accepta `onChange(voted)`, que es crida quan l'API accepta el vot o el
+  desvot; `UpvotedPage` el fa servir (via `SubmissionList` / `CommentRow`) per treure la fila amb `remove()`.
+- **Canvi d'usuari:** l'estat local de la fletxa (punts provisionals, `pending` i `error`) pertany a
+  l'usuari que ha fet el clic; en canviar d'usuari es descarta i la resposta d'una petició anterior s'ignora.
+- **Sense punts:** si l'API no envia `points`, no es mostra cap text de punts (mai "undefined punts").
+- **Pàgines amb comments:** `/comments` (`CommentItem`), `/threads` i `/comments/:id` (`CommentNode`) tenen
+  la fletxa i els punts dels comments d'altres usuaris, igual que la pàgina de la submission.
+
 ## Fils de l'usuari (FE-15)
 
 `/threads` (`src/pages/ThreadsPage.jsx`) carrega `GET /users/{id}/threads` per a l'usuari actiu.
@@ -547,8 +580,9 @@ carreguen i reintenten per separat.
 - Són llistats **privats**: l'API respon 403 si l'`{id}` no és el de l'usuari de l'api-key, i el
   client mostra aquest error. L'`{id}` és el `userId` de l'usuari triat a `src/config/users.js`.
 - Si es canvia d'usuari amb el selector, els llistats es tornen a carregar.
-- A `/upvoted` només es llisten. A `/hidden`, el botó **mostra** torna a mostrar una submission
-  (FE-18). Els enllaços cap a aquestes pàgines surten del perfil (FE-19).
+- A `/upvoted` només es llisten: les fletxes de vot de FE-16 ja hi surten (desvotar), però l'element no
+  desapareix del llistat fins que es recarrega. A `/hidden`, el botó **mostra** torna a mostrar una
+  submission (FE-18). Els enllaços cap a aquestes pàgines surten del perfil (FE-19).
 
 ## Amagar i mostrar submissions (FE-18)
 

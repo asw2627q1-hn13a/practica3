@@ -15,6 +15,7 @@ import FavoritesPage from './features/favorites/FavoritesPage.jsx'
 import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
+import { VotesProvider } from './features/votes/VotesProvider.jsx'
 import ThreadsPage from './pages/ThreadsPage.jsx'
 import CommentsPage from './pages/CommentsPage.jsx'
 
@@ -27,36 +28,38 @@ import CommentsPage from './pages/CommentsPage.jsx'
 export default function App() {
   return (
     <ErrorBoundary>
-      <header className="app-header">
-        <UserSelector />
-      </header>
+      <VotesProvider>
+        <header className="app-header">
+          <UserSelector />
+        </header>
 
-      <Routes>
-        <Route element={<Layout userArea={<ActiveUserLink />} />}>
-          <Route index element={<SubmissionsPage list="news" />} />
-          <Route path="news" element={<SubmissionsPage list="news" />} />
-          <Route path="newest" element={<SubmissionsPage list="newest" />} />
-          <Route path="ask" element={<SubmissionsPage list="ask" />} />
-          <Route path="search" element={<SearchPage />} />
+        <Routes>
+          <Route element={<Layout userArea={<ActiveUserLink />} />}>
+            <Route index element={<SubmissionsPage list="news" />} />
+            <Route path="news" element={<SubmissionsPage list="news" />} />
+            <Route path="newest" element={<SubmissionsPage list="newest" />} />
+            <Route path="ask" element={<SubmissionsPage list="ask" />} />
+            <Route path="search" element={<SearchPage />} />
 
-          <Route path="submit" element={<SubmitPage />} />
-          <Route path="submissions/:id" element={<SubmissionDetailPage />} />
-          <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
+            <Route path="submit" element={<SubmitPage />} />
+            <Route path="submissions/:id" element={<SubmissionDetailPage />} />
+            <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
-          <Route path="comments" element={<CommentsPage />} />
-          <Route path="comments/:id" element={<CommentPage />} />
-          <Route path="threads" element={<ThreadsPage />} />
+            <Route path="comments" element={<CommentsPage />} />
+            <Route path="comments/:id" element={<CommentPage />} />
+            <Route path="threads" element={<ThreadsPage />} />
 
-          <Route path="favorites" element={<FavoritesPage />} />
-          <Route path="hidden" element={<HiddenPage />} />
-          <Route path="upvoted" element={<UpvotedPage />} />
+            <Route path="favorites" element={<FavoritesPage />} />
+            <Route path="hidden" element={<HiddenPage />} />
+            <Route path="upvoted" element={<UpvotedPage />} />
 
-          <Route path="users/:id" element={<ProfilePage />} />
-          <Route path="users/:id/edit" element={<EditProfilePage />} />
+            <Route path="users/:id" element={<ProfilePage />} />
+            <Route path="users/:id/edit" element={<EditProfilePage />} />
 
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </VotesProvider>
     </ErrorBoundary>
   )
 }

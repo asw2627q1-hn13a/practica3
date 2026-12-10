@@ -9,7 +9,8 @@ import { usePrivateList } from './usePrivateList.js'
 /**
  * Upvoted submissions and comments of the active user (FE-20): /upvoted
  * GET /users/{id}/upvoted/submissions and /upvoted/comments (private). Each
- * section loads, fails and retries on its own.
+ * section loads, fails and retries on its own. When an item is unvoted here (the arrow
+ * of FE-16) it goes out of its list at once, without loading it again.
  */
 export default function UpvotedPage() {
   const submissions = usePrivateList(users.listUpvotedSubmissions)
@@ -21,7 +22,14 @@ export default function UpvotedPage() {
 
       <h2 className="private-list__heading">submissions</h2>
       <ListState list={submissions} emptyText="No has votat cap submission.">
-        {(items) => <SubmissionList submissions={items} />}
+        {(items) => (
+          <SubmissionList
+            submissions={items}
+            onVoteChange={(submission, voted) => {
+              if (!voted) submissions.remove(submission.id)
+            }}
+          />
+        )}
       </ListState>
 
       <h2 className="private-list__heading">comments</h2>
@@ -29,7 +37,13 @@ export default function UpvotedPage() {
         {(items) => (
           <ul className="comment-list">
             {items.map((comment) => (
-              <CommentRow key={comment.id} comment={comment} />
+              <CommentRow
+                key={comment.id}
+                comment={comment}
+                onVoteChange={(voted) => {
+                  if (!voted) comments.remove(comment.id)
+                }}
+              />
             ))}
           </ul>
         )}
