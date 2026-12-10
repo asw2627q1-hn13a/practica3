@@ -155,8 +155,8 @@ mateixa base de dades del backend (ho necessiten `/hidden` i `/upvoted`, perquè
 
 ## Desplegament
 
-_Pendent (FE-05)._ Quan el client estigui desplegat, aquí s'hi afegiran l'URL i les
-instruccions.
+El frontend està desplegat a https://practica3-4lw9.onrender.com/
+Per accedir al backend s'ha de seleccionar un dels usuaris del desplegable que està al costat esquerre d'adalt.
 
 ## Capa de servei de l'API (FE-02)
 
