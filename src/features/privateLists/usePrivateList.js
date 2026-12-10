@@ -14,7 +14,10 @@ import { findUserByApiKey } from '../../config/users.js'
  * @param {(userId: number, options: {signal: AbortSignal}) => Promise<object[]>} fetchList
  *   one of users.listHidden / listUpvotedSubmissions / listUpvotedComments. It must be a
  *   stable reference (a module-level function), not one created on every render.
- * @returns {{status: 'no-user'|'loading'|'error'|'ready', items: object[]|null, error: Error|null, retry: () => void}}
+ * `remove(id)` takes one item out of the listing shown now, without fetching
+ * again (used when a submission is shown again from /hidden, FE-18).
+ *
+ * @returns {{status: 'no-user'|'loading'|'error'|'ready', items: object[]|null, error: Error|null, retry: () => void, remove: (id: number) => void}}
  */
 export function usePrivateList(fetchList) {
   const [apiKey, setApiKey] = useState(() => getActiveApiKey())
@@ -47,10 +50,12 @@ export function usePrivateList(fetchList) {
   }, [fetchList, userId, key])
 
   const retry = () => setReloadCount((count) => count + 1)
+  const remove = (id) =>
+    setResult((r) => (r && r.items ? { ...r, items: r.items.filter((i) => i.id !== id) } : r))
 
-  if (userId == null) return { status: 'no-user', items: null, error: null, retry }
+  if (userId == null) return { status: 'no-user', items: null, error: null, retry, remove }
   const current = result?.key === key ? result : null
-  if (!current) return { status: 'loading', items: null, error: null, retry }
-  if (current.error) return { status: 'error', items: null, error: current.error, retry }
-  return { status: 'ready', items: current.items, error: null, retry }
+  if (!current) return { status: 'loading', items: null, error: null, retry, remove }
+  if (current.error) return { status: 'error', items: null, error: current.error, retry, remove }
+  return { status: 'ready', items: current.items, error: null, retry, remove }
 }
