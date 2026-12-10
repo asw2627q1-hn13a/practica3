@@ -74,6 +74,17 @@ export default function SubmissionDetailPage() {
     reload()
   }
 
+  // FE-12: the author of a comment can edit or delete it (see CommentNode).
+  async function editComment(commentId, body) {
+    await commentsApi.update(commentId, body)
+    reload()
+  }
+
+  async function deleteComment(commentId) {
+    await commentsApi.remove(commentId)
+    reload()
+  }
+
   const current = result?.id === id ? result : null
 
   if (!current) {
@@ -105,7 +116,12 @@ export default function SubmissionDetailPage() {
       />
       <CommentForm label="Comentari nou" submitLabel="afegeix un comentari" onSubmit={addComment} />
       <section className="submission-detail__comments" aria-label="Comentaris">
-        <CommentTree comments={submission.comments} onReply={addReply} />
+        <CommentTree
+          comments={submission.comments}
+          onReply={addReply}
+          onEdit={editComment}
+          onDelete={deleteComment}
+        />
       </section>
     </article>
   )

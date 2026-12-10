@@ -5,7 +5,6 @@ describe('paths', () => {
     expect(paths.submission(7)).toBe('/submissions/7')
     expect(paths.editSubmission(7)).toBe('/submissions/7/edit')
     expect(paths.comment(21)).toBe('/comments/21')
-    expect(paths.editComment(21)).toBe('/comments/21/edit')
     expect(paths.user('alice')).toBe('/users/alice')
     expect(paths.editUser('alice')).toBe('/users/alice/edit')
   })

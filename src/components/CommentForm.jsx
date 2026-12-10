@@ -4,7 +4,8 @@ import ErrorMessage from './ErrorMessage.jsx'
 
 /**
  * Form with a textarea to write a comment (FE-11): used to comment on a
- * submission and to reply to a comment, and ready for editing one (FE-12).
+ * submission, to reply to a comment and to edit one (FE-12, which fills it in
+ * with `initialBody`).
  *
  * `onSubmit(body)` does the request and returns its promise. While it runs the
  * button is disabled; if it fails, the error is shown and the text is kept; if
@@ -16,10 +17,11 @@ import ErrorMessage from './ErrorMessage.jsx'
  *   label: string,
  *   onCancel?: () => void,
  *   autoFocus?: boolean,
+ *   initialBody?: string,
  * }} props
  */
-export default function CommentForm({ onSubmit, submitLabel, label, onCancel, autoFocus = false }) {
-  const [body, setBody] = useState('')
+export default function CommentForm({ onSubmit, submitLabel, label, onCancel, autoFocus = false, initialBody = '' }) {
+  const [body, setBody] = useState(initialBody)
   const [error, setError] = useState(null)
   const [sending, setSending] = useState(false)
 
