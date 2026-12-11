@@ -1,0 +1,109 @@
+/* Profile of a user (FE-19). HN look: small text, grey labels. The side
+   margin comes from .hn-main. Phones (<= 750px): smaller banner and avatar.
+   The submissions of the activity use Submissions.css (FE-06). */
+
+/* ---- Banner + avatar on top of it ---- */
+
+.profile-page__images {
+  position: relative;
+  margin-bottom: 36px;
+}
+
+.profile-page__banner {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  background: var(--hn-border);
+}
+
+.profile-page__avatar {
+  position: absolute;
+  left: 12px;
+  bottom: -32px;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 3px solid var(--hn-bg);
+  border-radius: 50%;
+  background: var(--hn-border);
+}
+
+/* ---- usuari / creat / karma / sobre mi ---- */
+
+.profile-page__fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 10px;
+  margin: 0 0 10px;
+}
+
+.profile-page__fields dt {
+  color: var(--hn-muted);
+}
+
+.profile-page__fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-page__about {
+  white-space: pre-wrap;
+}
+
+.profile-page__own-links {
+  margin: 0 0 10px;
+}
+
+.profile-page a {
+  color: var(--hn-text);
+  text-decoration: none;
+}
+
+.profile-page a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Activity tabs ---- */
+
+.user-activity {
+  padding-top: 8px;
+  border-top: 1px solid var(--hn-border);
+}
+
+.user-activity__tabs {
+  margin-bottom: 8px;
+  color: var(--hn-muted);
+}
+
+.profile-page .user-activity__tabs a {
+  color: var(--hn-muted);
+  white-space: nowrap; /* a tab name is never split in two lines */
+}
+
+.profile-page .user-activity__tabs a.is-active {
+  color: var(--hn-orange);
+  font-weight: bold;
+}
+
+/* ---- Comments of the activity ---- */
+
+.profile-page .comment-item__meta a {
+  color: inherit;
+}
+
+@media (max-width: 750px) {
+  .profile-page__banner {
+    height: 110px;
+  }
+
+  .profile-page__avatar {
+    width: 56px;
+    height: 56px;
+    bottom: -24px;
+  }
+
+  .profile-page__images {
+    margin-bottom: 30px;
+  }
+}

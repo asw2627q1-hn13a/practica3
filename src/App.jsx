@@ -1,122 +1,65 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Route, Routes } from 'react-router'
+import ActiveUserLink from './components/ActiveUserLink.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UserSelector from './components/UserSelector.jsx'
+import Layout from './components/Layout.jsx'
+import CommentPage from './pages/CommentPage.jsx'
+import SubmissionsPage from './pages/SubmissionsPage.jsx'
+import SubmissionDetailPage from './pages/SubmissionDetailPage.jsx'
+import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
+import EditProfilePage from './features/profile/EditProfilePage.jsx'
+import HiddenPage from './features/privateLists/HiddenPage.jsx'
+import FavoritesPage from './features/favorites/FavoritesPage.jsx'
+import UpvotedPage from './features/privateLists/UpvotedPage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
+import SubmitPage from './pages/SubmitPage.jsx'
+import { VotesProvider } from './features/votes/VotesProvider.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
+import CommentsPage from './pages/CommentsPage.jsx'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+/**
+ * Routes of the application (FE-04). All of them share the Layout (top bar).
+ *
+ * Each story replaces the <PlaceholderPage> of its route with the real page
+ * (in src/pages/). Paths for links are in src/routes.js: keep both in sync.
+ */
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <ErrorBoundary>
+      <VotesProvider>
+        <header className="app-header">
+          <UserSelector />
+        </header>
 
-      <div className="ticks"></div>
+        <Routes>
+          <Route element={<Layout userArea={<ActiveUserLink />} />}>
+            <Route index element={<SubmissionsPage list="news" />} />
+            <Route path="news" element={<SubmissionsPage list="news" />} />
+            <Route path="newest" element={<SubmissionsPage list="newest" />} />
+            <Route path="ask" element={<SubmissionsPage list="ask" />} />
+            <Route path="search" element={<SearchPage />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <Route path="submit" element={<SubmitPage />} />
+            <Route path="submissions/:id" element={<SubmissionDetailPage />} />
+            <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+            <Route path="comments" element={<CommentsPage />} />
+            <Route path="comments/:id" element={<CommentPage />} />
+            <Route path="threads" element={<ThreadsPage />} />
+
+            <Route path="favorites" element={<FavoritesPage />} />
+            <Route path="hidden" element={<HiddenPage />} />
+            <Route path="upvoted" element={<UpvotedPage />} />
+
+            <Route path="users/:id" element={<ProfilePage />} />
+            <Route path="users/:id/edit" element={<EditProfilePage />} />
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </VotesProvider>
+    </ErrorBoundary>
   )
 }
-
-export default App

@@ -1,0 +1,67 @@
+/* Global styles: Hacker News look (FE-04). Shared colours are variables so
+   every page uses the same ones. */
+:root {
+  --hn-orange: #ff6600;
+  --hn-bg: #f6f6ef;
+  --hn-text: #000;
+  --hn-muted: #828282;
+  --hn-border: #d9d9d9;
+  --hn-font: Verdana, Geneva, sans-serif;
+
+  /* Width of the page on desktop (HN uses 85% of the window). */
+  --page-width: 85%;
+  --page-max-width: 1200px;
+
+  font-family: var(--hn-font);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--hn-text);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Phones: slightly bigger text, as HN does on mobile. */
+@media (max-width: 750px) {
+  :root {
+    font-size: 15px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5em;
+}
+
+p {
+  margin: 0 0 0.5em;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+/* Secondary text (dates, authors, hints...). */
+.muted {
+  color: var(--hn-muted);
+}
