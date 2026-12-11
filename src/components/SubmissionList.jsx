@@ -7,9 +7,16 @@ import SubmissionItem from './SubmissionItem.jsx'
  * With `renderActions(submission)` (FE-18), each row gets the node it returns as
  * its actions. The list itself does not decide what those actions are.
  *
- * @param {{submissions: object[], renderActions?: (submission: object) => import('react').ReactNode}} props
+ * With `onVoteChange(submission, voted)` it is told when the API accepts a vote or an unvote
+ * of one of its rows (FE-16, used by /upvoted).
+ *
+ * @param {{
+ *   submissions: object[],
+ *   renderActions?: (submission: object) => import('react').ReactNode,
+ *   onVoteChange?: (submission: object, voted: boolean) => void,
+ * }} props
  */
-export default function SubmissionList({ submissions, renderActions }) {
+export default function SubmissionList({ submissions, renderActions, onVoteChange }) {
   return (
     <ol className="submission-list">
       {submissions.map((submission, index) => (
@@ -18,6 +25,7 @@ export default function SubmissionList({ submissions, renderActions }) {
           submission={submission}
           rank={index + 1}
           actions={renderActions?.(submission)}
+          onVoteChange={onVoteChange && ((voted) => onVoteChange(submission, voted))}
         />
       ))}
     </ol>

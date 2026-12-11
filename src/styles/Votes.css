@@ -1,0 +1,58 @@
+/* Vote arrow and its error (FE-16). */
+.vote {
+  appearance: none;
+  display: inline-block;
+  min-width: 1.9rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--hn-muted);
+  font-size: 0.8rem;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* No orange on hover or focus: orange only means "voted", so an unvote is seen at once. */
+.vote:focus-visible {
+  outline: 2px solid var(--hn-muted);
+  outline-offset: -2px;
+}
+
+.vote--voted {
+  color: var(--hn-orange);
+}
+
+.vote:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Own content: no arrow, but the same space. */
+.vote--own {
+  cursor: default;
+}
+
+.vote-error {
+  display: block;
+  margin-top: 0.15rem;
+  color: #b00020;
+  font-size: 0.8rem;
+}
+
+/* In a listing the arrow goes between the rank and the title. */
+.submission > .vote {
+  align-self: flex-start;
+  margin-top: 0.05rem;
+}
+
+/* Touch screens: a bigger target (about 44px) so the arrow is easy to hit. */
+@media (pointer: coarse) {
+  .vote {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.75rem;
+    font-size: 1rem;
+  }
+}
