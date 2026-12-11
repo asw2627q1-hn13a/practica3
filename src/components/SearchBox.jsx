@@ -25,7 +25,7 @@ export default function SearchBox() {
         type="search"
         name="q"
         defaultValue={currentQuery}
-        placeholder="cerca"
+        placeholder="search"
         aria-label="Cerca submissions"
       />
     </form>

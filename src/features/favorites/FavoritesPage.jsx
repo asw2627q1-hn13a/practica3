@@ -20,7 +20,7 @@ export default function FavoritesPage() {
 
   return (
     <section className="submissions private-list">
-      <h1 className="page-title">preferits</h1>
+      <h1 className="page-title">favorites</h1>
 
       <h2 className="private-list__heading">submissions</h2>
       <ListState list={submissions} emptyText="No tens cap submission preferida.">

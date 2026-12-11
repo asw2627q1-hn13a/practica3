@@ -70,7 +70,7 @@ describe('Layout (FE-04)', () => {
     expect(screen.getByRole('link', { name: 'Hacker News' }).getAttribute('href')).toBe('/')
     expect(screen.getByRole('link', { name: 'Inici de Hacker News' }).getAttribute('href')).toBe('/')
     const links = within(nav()).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['nous', 'fils', 'comentaris', 'pregunta', 'envia'])
+    expect(links.map((link) => link.textContent)).toEqual(['new', 'threads', 'comments', 'ask', 'submit'])
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/newest',
       '/threads',
@@ -83,19 +83,19 @@ describe('Layout (FE-04)', () => {
   it('marks the link of the current page', () => {
     renderAt('/ask')
 
-    expect(within(nav()).getByRole('link', { name: 'pregunta' }).getAttribute('aria-current')).toBe('page')
-    expect(within(nav()).getByRole('link', { name: 'nous' }).getAttribute('aria-current')).toBeNull()
+    expect(within(nav()).getByRole('link', { name: 'ask' }).getAttribute('aria-current')).toBe('page')
+    expect(within(nav()).getByRole('link', { name: 'new' }).getAttribute('aria-current')).toBeNull()
   })
 
   it('opens the page of a link without reloading', async () => {
     renderAt('/')
 
-    fireEvent.click(within(nav()).getByRole('link', { name: 'comentaris' }))
+    fireEvent.click(within(nav()).getByRole('link', { name: 'comments' }))
 
     expect(currentUrl()).toBe('/comments')
-    expect(await screen.findByRole('heading', { name: 'comentaris recents' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'comments' })).toBeTruthy()
     expect(await screen.findByText('Encara no hi ha cap comentari.')).toBeTruthy()
-    expect(within(nav()).getByRole('link', { name: 'comentaris' }).getAttribute('aria-current')).toBe('page')
+    expect(within(nav()).getByRole('link', { name: 'comments' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('every route of the top bar has a page', () => {
@@ -150,7 +150,7 @@ describe('Search box', () => {
     fireEvent.submit(searchBox())
 
     expect(currentUrl()).toBe('/search?q=rails+%26+react')
-    expect(screen.getByRole('heading', { name: 'cerca' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'search' })).toBeTruthy()
     expect(searchBox().value).toBe('rails & react')
   })
 

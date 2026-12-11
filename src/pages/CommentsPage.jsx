@@ -13,7 +13,7 @@ export default function CommentsPage() {
 
   return (
     <section className="comments-page">
-      <h1 className="page-title">comentaris recents</h1>
+      <h1 className="page-title">comments</h1>
 
       {loading && (
         <p className="comments-page__state muted" role="status">

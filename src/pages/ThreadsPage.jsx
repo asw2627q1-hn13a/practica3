@@ -16,7 +16,7 @@ export default function ThreadsPage() {
 
   return (
     <section className="threads-page">
-      <h1 className="page-title">fils</h1>
+      <h1 className="page-title">threads</h1>
       <ListState list={list} emptyText="Encara no has fet cap comentari.">
         {(threads) => (
           <ol className="thread-list">
